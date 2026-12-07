@@ -132,17 +132,17 @@ export function SettingsModal() {
             initial={{ scale: 0.98, opacity: 0, y: 6 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.98, opacity: 0, y: 6 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-none border-[4px] border-black shadow-[8px_8px_0_#000] bg-[#FFFBEB] text-black overflow-hidden flex flex-col max-h-[88vh]"
+            className="w-full max-w-2xl rounded-sm border border-[var(--border-strong)] shadow-[0_12px_36px_rgba(78,52,46,0.28)] bg-[#F5E6C8] text-[#4E342E] overflow-hidden flex flex-col max-h-[88vh]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b-[3px] border-black bg-[#FFEB3B]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)] bg-[#EFE0BE] film-leak">
               <div>
-                <h2 className="text-lg font-bold tracking-tight">
+                <h2 className="text-lg font-normal tracking-tight text-[#4E342E]">
                   Settings &amp; API Keys (BYOK)
                 </h2>
-                <p className="text-xs font-medium text-black">
+                <p className="text-xs text-[#6D4C41]">
                   Keys stay in your browser and are never stored on any server.
                 </p>
               </div>
@@ -150,14 +150,14 @@ export function SettingsModal() {
                 type="button"
                 aria-label="Close settings"
                 onClick={() => setSettingsOpen(false)}
-                className="p-1.5 rounded-none border-[2px] border-black bg-[#FF5252] text-black nb-press cursor-pointer"
+                className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[#8B4513] transition-colors duration-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex gap-2 px-5 py-3 border-b-[3px] border-black bg-[#FFFFFF]">
+            <div className="flex gap-2 px-5 py-3 border-b border-[var(--border-subtle)] bg-[#FBF4E4]">
               {(
                 [
                   { id: "keys", label: "API Keys" },
@@ -170,10 +170,10 @@ export function SettingsModal() {
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider border-[2px] border-black transition-all duration-100 cursor-pointer ${
+                  className={`px-3.5 py-1.5 text-xs uppercase tracking-wider rounded-sm border transition-colors duration-200 cursor-pointer ${
                     tab === t.id
-                      ? "bg-black text-white shadow-[3px_3px_0_#2196F3]"
-                      : "bg-[#FFFBEB] text-black hover:bg-[#FFEB3B]"
+                      ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
+                      : "border-[var(--border-subtle)] bg-[#F5E6C8] text-[#4E342E] hover:border-[#8B4513]"
                   }`}
                 >
                   {t.label}
@@ -186,13 +186,13 @@ export function SettingsModal() {
               {tab === "keys" && (
                 <>
                   {/* Mode Switch: Hosted Free Granite Credits vs Own API Key */}
-                  <div className="p-3.5 rounded-none border-[3px] border-black bg-[#FFEB3B] text-black shadow-[4px_4px_0_#000] space-y-2.5">
+                  <div className="p-3.5 rounded-sm border border-[var(--border-subtle)] bg-[#D4A574]/40 text-[#4E342E] space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider">
+                      <span className="text-xs uppercase tracking-wider font-medium">
                         API Mode
                       </span>
                       {user ? (
-                        <span className="font-mono text-xs font-bold px-2 py-0.5 border-[2px] border-black bg-[#4CAF50]">
+                        <span className="font-mono text-xs px-2 py-0.5 rounded-sm border border-[#4A7B7C] bg-[#4A7B7C] text-white">
                           {tokenBalance !== null
                             ? `${tokenBalance.toLocaleString()} Free Tokens`
                             : "Loading credits..."}
@@ -204,7 +204,7 @@ export function SettingsModal() {
                             setSettingsOpen(false);
                             setAuthModalOpen(true);
                           }}
-                          className="text-xs font-bold underline cursor-pointer"
+                          className="text-xs underline text-[#4E342E] cursor-pointer"
                         >
                           Sign in for 50,000 free Granite tokens
                         </button>
@@ -214,10 +214,10 @@ export function SettingsModal() {
                       <button
                         type="button"
                         onClick={() => setUseHostedCredits(true)}
-                        className={`px-3 py-2 text-xs font-bold border-[2px] border-black cursor-pointer ${
+                        className={`px-3 py-2 text-xs rounded-sm border transition-colors duration-200 cursor-pointer ${
                           useHostedCredits
-                            ? "bg-black text-white shadow-[2px_2px_0_#2196F3]"
-                            : "bg-[#FFFFFF] text-black"
+                            ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
+                            : "border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] hover:border-[#8B4513]"
                         }`}
                       >
                         Free Granite Credits
@@ -225,10 +225,10 @@ export function SettingsModal() {
                       <button
                         type="button"
                         onClick={() => setUseHostedCredits(false)}
-                        className={`px-3 py-2 text-xs font-bold border-[2px] border-black cursor-pointer ${
+                        className={`px-3 py-2 text-xs rounded-sm border transition-colors duration-200 cursor-pointer ${
                           !useHostedCredits
-                            ? "bg-black text-white shadow-[2px_2px_0_#2196F3]"
-                            : "bg-[#FFFFFF] text-black"
+                            ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
+                            : "border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] hover:border-[#8B4513]"
                         }`}
                       >
                         My Own Key (BYOK)
@@ -256,15 +256,15 @@ export function SettingsModal() {
                               setActiveProvider(pid);
                               setTestResult(null);
                             }}
-                            className={`flex items-center justify-between px-3 py-2.5 rounded-none border-[2px] border-black text-left text-xs font-bold transition-all duration-100 cursor-pointer ${
+                            className={`flex items-center justify-between px-3 py-2.5 rounded-sm border text-left text-xs transition-colors duration-200 cursor-pointer ${
                               active
-                                ? "bg-black text-white shadow-[3px_3px_0_#2196F3]"
-                                : "bg-[#FFFFFF] text-black hover:bg-[#FFEB3B]"
+                                ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
+                                : "border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] hover:border-[#8B4513]"
                             }`}
                           >
                             <span className="truncate">{meta.name}</span>
                             {configured && (
-                              <span className="w-2.5 h-2.5 rounded-none border border-black bg-[#4CAF50] shrink-0 ml-1" />
+                              <span className="w-2.5 h-2.5 rounded-full border border-[#4E342E]/40 bg-[#D4A574] shrink-0 ml-1" />
                             )}
                           </button>
                         );
@@ -273,7 +273,7 @@ export function SettingsModal() {
                   </div>
 
                   {/* Selected Provider Config */}
-                  <div className="p-4 rounded-none border-[3px] border-black shadow-[5px_5px_0_#000] bg-[#FFFFFF] text-black space-y-4">
+                  <div className="p-4 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
                         <h3 className="text-sm font-medium">{activeMeta.name}</h3>
@@ -317,7 +317,7 @@ export function SettingsModal() {
                           type="button"
                           onClick={handleTest}
                           disabled={testing}
-                          className="px-4 py-2 rounded-none nb-button text-xs uppercase tracking-wider disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                          className="px-4 py-2 rounded-sm film-button text-xs uppercase tracking-wider disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
                         >
                           {testing && (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />

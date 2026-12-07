@@ -86,16 +86,17 @@ export function MessageItem({
             <div className="flex flex-wrap justify-end gap-2">
               {message.attachments.map((att) =>
                 att.dataUrl && att.type.startsWith("image/") ? (
-                  <img
-                    key={att.id}
-                    src={att.dataUrl}
-                    alt={att.name}
-                    className="max-h-48 rounded-none border border-[var(--border-subtle)] object-cover"
-                  />
+                  <div key={att.id} className="photo max-w-[200px]">
+                    <img
+                      src={att.dataUrl}
+                      alt={att.name}
+                      className="max-h-48 object-cover"
+                    />
+                  </div>
                 ) : (
                   <div
                     key={att.id}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs text-[var(--text-secondary)]"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs text-[var(--text-secondary)]"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span className="truncate max-w-[180px]">{att.name}</span>
@@ -104,7 +105,7 @@ export function MessageItem({
               )}
             </div>
           )}
-          <div className="px-4 py-3 rounded-none bg-[#FFEB3B] text-black border-[3px] border-black shadow-[5px_5px_0_#000] text-[15px] font-medium leading-relaxed whitespace-pre-wrap">
+          <div className="px-4 py-3 rounded-sm bg-[#E8B4B8]/80 text-[#4E342E] border border-[#8B4513]/40 shadow-[0_3px_12px_rgba(78,52,46,0.12)] text-[15px] leading-relaxed whitespace-pre-wrap">
             {message.content}
           </div>
         </div>
@@ -114,12 +115,12 @@ export function MessageItem({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-      className="group mb-6 p-4 rounded-none border-[3px] border-black bg-[var(--bg-elevated)] shadow-[5px_5px_0_#000] flex gap-3.5 items-start"
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      className="group mb-6 p-4 rounded-sm film-card flex gap-3.5 items-start"
     >
-      <div className="shrink-0 mt-0.5 w-8 h-8 rounded-none border-[2px] border-black bg-[#2196F3] text-black flex items-center justify-center">
+      <div className="shrink-0 mt-0.5 w-8 h-8 rounded-sm border border-[var(--border-subtle)] bg-[#D4A574]/50 text-[#4E342E] flex items-center justify-center">
         <GrokLogo size={16} spinning={Boolean(message.isStreaming)} />
       </div>
 
@@ -129,7 +130,7 @@ export function MessageItem({
             <button
               type="button"
               onClick={() => setShowThinking((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none border-[2px] border-black bg-[#FF9800] text-black text-xs font-bold nb-press cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-[var(--border-subtle)] bg-[#D4A574]/35 text-[var(--text-primary)] text-xs hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
             >
               <Sparkles className="w-3 h-3" />
               <span className="uppercase tracking-wider text-[11px]">
@@ -149,10 +150,10 @@ export function MessageItem({
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.25 }}
                   className="overflow-hidden"
                 >
-                  <div className="mt-2 p-3 rounded-none border-[2px] border-black bg-[#FFFBEB] text-black text-xs font-mono whitespace-pre-wrap leading-relaxed">
+                  <div className="mt-2 p-3 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-xs font-mono whitespace-pre-wrap leading-relaxed">
                     {combinedReasoning}
                   </div>
                 </motion.div>
@@ -162,8 +163,8 @@ export function MessageItem({
         )}
 
         {message.error ? (
-          <div className="p-3.5 rounded-none border-[3px] border-black bg-[#FF5252] text-black shadow-[4px_4px_0_#000] text-sm font-medium">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider block mb-1">
+          <div className="p-3.5 rounded-sm border border-[#8B4513] bg-[#E8B4B8]/80 text-[#4E342E] text-sm">
+            <span className="font-mono text-xs uppercase tracking-wider block mb-1">
               Request Error
             </span>
             {message.error}

@@ -74,17 +74,17 @@ export function AuthModal() {
             initial={{ scale: 0.98, opacity: 0, y: 6 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.98, opacity: 0, y: 6 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-none border-[4px] border-black shadow-[8px_8px_0_#000] bg-[#FFFBEB] text-black overflow-hidden"
+            className="w-full max-w-md rounded-sm border border-[var(--border-strong)] shadow-[0_12px_36px_rgba(78,52,46,0.28)] bg-[#F5E6C8] text-[#4E342E] overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b-[3px] border-black bg-[#FFEB3B]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)] bg-[#EFE0BE] film-leak">
               <div>
-                <h2 className="text-lg font-bold tracking-tight">
+                <h2 className="text-lg font-normal tracking-tight text-[#4E342E]">
                   {mode === "signin" ? "Sign In" : "Create Account"}
                 </h2>
-                <p className="text-xs font-medium text-black">
+                <p className="text-xs text-[#6D4C41]">
                   Sync your conversations securely to Supabase.
                 </p>
               </div>
@@ -92,14 +92,14 @@ export function AuthModal() {
                 type="button"
                 aria-label="Close login modal"
                 onClick={() => setOpen(false)}
-                className="p-1.5 rounded-none border-[2px] border-black bg-[#FF5252] text-black nb-press cursor-pointer"
+                className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[#8B4513] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Mode Switcher */}
-            <div className="flex gap-2 px-5 py-3 border-b-[3px] border-black bg-[#FFFFFF]">
+            <div className="flex gap-2 px-5 py-3 border-b border-[var(--border-subtle)] bg-[#FBF4E4]">
               <button
                 type="button"
                 onClick={() => {
@@ -107,10 +107,10 @@ export function AuthModal() {
                   setError(null);
                   setInfo(null);
                 }}
-                className={`flex-1 py-1.5 text-xs font-bold uppercase tracking-wider border-[2px] border-black cursor-pointer ${
+                className={`flex-1 py-1.5 text-xs uppercase tracking-wider rounded-sm border transition-colors duration-200 cursor-pointer ${
                   mode === "signin"
-                    ? "bg-black text-white shadow-[3px_3px_0_#2196F3]"
-                    : "bg-[#FFFBEB] text-black hover:bg-[#FFEB3B]"
+                    ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
+                    : "border-[var(--border-subtle)] bg-[#F5E6C8] text-[#4E342E] hover:border-[#8B4513]"
                 }`}
               >
                 Sign In
@@ -122,10 +122,10 @@ export function AuthModal() {
                   setError(null);
                   setInfo(null);
                 }}
-                className={`flex-1 py-1.5 text-xs font-bold uppercase tracking-wider border-[2px] border-black cursor-pointer ${
+                className={`flex-1 py-1.5 text-xs uppercase tracking-wider rounded-sm border transition-colors duration-200 cursor-pointer ${
                   mode === "signup"
-                    ? "bg-black text-white shadow-[3px_3px_0_#2196F3]"
-                    : "bg-[#FFFBEB] text-black hover:bg-[#FFEB3B]"
+                    ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
+                    : "border-[var(--border-subtle)] bg-[#F5E6C8] text-[#4E342E] hover:border-[#8B4513]"
                 }`}
               >
                 Sign Up
@@ -135,7 +135,7 @@ export function AuthModal() {
             {/* Form */}
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                <label className="block text-xs uppercase tracking-wider mb-1.5 text-[#6D4C41]">
                   Email
                 </label>
                 <input
@@ -144,12 +144,12 @@ export function AuthModal() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full px-3 py-2.5 rounded-none border-[3px] border-black bg-[#FFFFFF] font-mono text-xs text-black focus:outline-none"
+                  className="w-full px-3 py-2.5 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] font-mono text-xs text-[#4E342E] focus:outline-none focus:border-[#4A7B7C]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                <label className="block text-xs uppercase tracking-wider mb-1.5 text-[#6D4C41]">
                   Password
                 </label>
                 <input
@@ -159,18 +159,18 @@ export function AuthModal() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="w-full px-3 py-2.5 rounded-none border-[3px] border-black bg-[#FFFFFF] font-mono text-xs text-black focus:outline-none"
+                  className="w-full px-3 py-2.5 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] font-mono text-xs text-[#4E342E] focus:outline-none focus:border-[#4A7B7C]"
                 />
               </div>
 
               {error && (
-                <div className="p-3 border-[2px] border-black bg-[#FF5252] text-black text-xs font-bold">
+                <div className="p-3 rounded-sm border border-[#8B4513] bg-[#E8B4B8] text-[#4E342E] text-xs">
                   {error}
                 </div>
               )}
 
               {info && (
-                <div className="p-3 border-[2px] border-black bg-[#4CAF50] text-black text-xs font-bold">
+                <div className="p-3 rounded-sm border border-[#4A7B7C] bg-[#D4A574]/55 text-[#4E342E] text-xs">
                   {info}
                 </div>
               )}
@@ -178,7 +178,7 @@ export function AuthModal() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 px-4 rounded-none nb-button text-xs uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-sm film-button text-xs uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {loading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

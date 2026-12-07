@@ -107,26 +107,26 @@ export function CommandPalette() {
             initial={{ scale: 0.98, opacity: 0, y: -6 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.98, opacity: 0, y: -6 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-none border-[4px] border-black shadow-[8px_8px_0_#000] bg-[#FFFBEB] text-black overflow-hidden"
+            className="w-full max-w-lg rounded-sm border border-[var(--border-strong)] shadow-[0_12px_36px_rgba(78,52,46,0.28)] bg-[#F5E6C8] text-[#4E342E] overflow-hidden"
           >
-            <div className="flex items-center gap-2.5 px-4 py-3 border-b-[3px] border-black bg-[#FFEB3B]">
-              <Search className="w-4 h-4 text-black" />
+            <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--border-subtle)] bg-[#EFE0BE]">
+              <Search className="w-4 h-4 text-[#6D4C41]" />
               <input
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Type a command, provider, or chat..."
                 aria-label="Command search"
-                className="w-full bg-transparent text-sm font-bold text-black focus:outline-none placeholder:text-[#374151]"
+                className="w-full bg-transparent text-sm text-[#4E342E] focus:outline-none placeholder:text-[#6D4C41]"
               />
-              <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-none border-[2px] border-black bg-[#FFFFFF] text-black">
+              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E]">
                 ESC
               </span>
             </div>
 
-            <div className="max-h-[340px] overflow-y-auto p-2 space-y-1.5">
+            <div className="max-h-[340px] overflow-y-auto p-2 space-y-1">
               {actions.map((a) => (
                 <button
                   key={a.id}
@@ -136,16 +136,16 @@ export function CommandPalette() {
                     setOpen(false);
                     setQuery("");
                   }}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-none border-[2px] border-transparent hover:border-black hover:bg-[#FFEB3B] text-xs font-bold text-black text-left transition-colors duration-100 cursor-pointer"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-sm border border-transparent hover:border-[#8B4513] hover:bg-[#FBF4E4] text-xs text-[#4E342E] text-left transition-colors duration-200 cursor-pointer"
                 >
-                  <span>{a.icon}</span>
+                  <span className="text-[#8B4513]">{a.icon}</span>
                   <span>{a.label}</span>
                 </button>
               ))}
 
               {matchingChats.length > 0 && (
-                <div className="pt-2 mt-2 border-t-[3px] border-black">
-                  <div className="px-3 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-black">
+                <div className="pt-2 mt-2 border-t border-[var(--border-subtle)]">
+                  <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-[#6D4C41]">
                     Conversations
                   </div>
                   {matchingChats.map((c) => (
@@ -157,9 +157,9 @@ export function CommandPalette() {
                         setOpen(false);
                         setQuery("");
                       }}
-                      className="w-full flex items-center gap-3 px-3 py-2 rounded-none border-[2px] border-transparent hover:border-black hover:bg-[#2196F3] text-xs font-bold text-black text-left transition-colors duration-100 cursor-pointer"
+                      className="w-full flex items-center gap-3 px-3 py-2 rounded-sm border border-transparent hover:border-[#8B4513] hover:bg-[#FBF4E4] text-xs text-[#4E342E] text-left transition-colors duration-200 cursor-pointer"
                     >
-                      <MessageSquare className="w-3.5 h-3.5" />
+                      <MessageSquare className="w-3.5 h-3.5 text-[#8B4513]" />
                       <span className="truncate">{c.title}</span>
                     </button>
                   ))}

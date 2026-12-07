@@ -119,7 +119,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           },
           table({ children }) {
             return (
-              <div className="my-3 overflow-x-auto rounded-none border-[3px] border-black shadow-[4px_4px_0_#000]">
+              <div className="my-3 overflow-x-auto rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
                 <table className="w-full text-left text-sm border-collapse">
                   {children}
                 </table>
@@ -194,8 +194,8 @@ function CodeBlock({
   };
 
   return (
-    <div className="my-3.5 rounded-none overflow-hidden border-[3px] border-black shadow-[5px_5px_0_#000] bg-[var(--code-bg)]">
-      <div className="flex items-center justify-between px-3.5 py-2 border-b-[3px] border-black bg-[#FFEB3B] text-black text-xs font-bold">
+    <div className="my-3.5 rounded-sm overflow-hidden border border-[var(--border-subtle)] shadow-[0_2px_10px_rgba(78,52,46,0.08)] bg-[var(--code-bg)]">
+      <div className="flex items-center justify-between px-3.5 py-2 border-b border-[var(--border-subtle)] bg-[#D4A574]/35 text-[var(--text-primary)] text-xs">
         <span className="font-mono uppercase tracking-wider text-[11px]">
           {language}
         </span>
@@ -204,7 +204,7 @@ function CodeBlock({
             <button
               type="button"
               onClick={onPreview}
-              className="flex items-center gap-1 px-2 py-0.5 rounded-none border-[2px] border-black bg-[#2196F3] text-black hover:bg-[#FFFFFF] transition-colors duration-100 cursor-pointer"
+              className="flex items-center gap-1 px-2 py-0.5 rounded-sm border border-[var(--border-subtle)] bg-[#4A7B7C] text-white hover:bg-[#8B4513] transition-colors duration-200 cursor-pointer"
             >
               <Eye className="w-3.5 h-3.5" />
               <span>Preview</span>
@@ -213,7 +213,7 @@ function CodeBlock({
           <button
             type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1 px-2 py-0.5 rounded-none border-[2px] border-black bg-[#FFFFFF] text-black hover:bg-[#4CAF50] transition-colors duration-100 cursor-pointer"
+            className="flex items-center gap-1 px-2 py-0.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
           >
             {copied ? (
               <>

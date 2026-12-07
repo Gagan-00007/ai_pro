@@ -72,19 +72,19 @@ export function MemorySheetModal() {
             initial={{ scale: 0.98, opacity: 0, y: 6 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.98, opacity: 0, y: 6 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-none border-[4px] border-black shadow-[8px_8px_0_#000] bg-[#FFFBEB] text-black overflow-hidden flex flex-col max-h-[86vh]"
+            className="w-full max-w-xl rounded-sm border border-[var(--border-strong)] shadow-[0_12px_36px_rgba(78,52,46,0.28)] bg-[#F5E6C8] text-[#4E342E] overflow-hidden flex flex-col max-h-[86vh]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b-[3px] border-black bg-[#FFEB3B]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)] bg-[#EFE0BE] film-leak">
               <div className="flex items-center gap-2.5">
-                <Database className="w-5 h-5" />
+                <Database className="w-5 h-5 text-[#8B4513]" />
                 <div>
-                  <h2 className="text-base font-bold tracking-tight">
+                  <h2 className="text-base font-normal tracking-tight text-[#4E342E]">
                     Conversation Data Sheet
                   </h2>
-                  <p className="text-xs font-medium text-black">
+                  <p className="text-xs text-[#6D4C41]">
                     Stored for this chat only — sent instead of full history to save tokens.
                   </p>
                 </div>
@@ -93,7 +93,7 @@ export function MemorySheetModal() {
                 type="button"
                 aria-label="Close Data Sheet"
                 onClick={() => setOpen(false)}
-                className="p-1.5 rounded-none border-[2px] border-black bg-[#FF5252] text-black nb-press cursor-pointer"
+                className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[#8B4513] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -106,11 +106,11 @@ export function MemorySheetModal() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="No facts saved yet. Chat a few turns (auto-updates at 6+ messages) or click 'Refresh with AI' to summarize key facts."
-                className="w-full p-3.5 rounded-none border-[3px] border-black bg-[#FFFFFF] font-mono text-xs text-black placeholder:text-[#4B5563] focus:outline-none leading-relaxed"
+                className="w-full p-3.5 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] font-mono text-xs text-[#4E342E] placeholder:text-[#6D4C41] focus:outline-none focus:border-[#4A7B7C] leading-relaxed"
               />
 
               {error && (
-                <div className="p-3 border-[2px] border-black bg-[#FF5252] text-black text-xs font-bold">
+                <div className="p-3 rounded-sm border border-[#8B4513] bg-[#E8B4B8] text-[#4E342E] text-xs">
                   {error}
                 </div>
               )}
@@ -121,7 +121,7 @@ export function MemorySheetModal() {
                     type="button"
                     onClick={handleRefresh}
                     disabled={refreshing || conv.messages.length === 0}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-none border-[2px] border-black bg-[#2196F3] text-black text-xs font-bold uppercase tracking-wider nb-press disabled:opacity-40 cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[#D4A574]/60 text-[#4E342E] text-xs uppercase tracking-wider hover:border-[#8B4513] disabled:opacity-40 cursor-pointer"
                   >
                     {refreshing ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -137,7 +137,7 @@ export function MemorySheetModal() {
                       setDraft("");
                       updateConversationMemory(conv.id, "");
                     }}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-none border-[2px] border-black bg-[#FFFFFF] hover:bg-[#FF5252] text-black text-xs font-bold uppercase tracking-wider nb-press cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] hover:bg-[#E8B4B8] text-[#4E342E] text-xs uppercase tracking-wider cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Clear</span>
@@ -147,7 +147,7 @@ export function MemorySheetModal() {
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-none nb-button text-xs uppercase tracking-wider cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-sm film-button text-xs uppercase tracking-wider cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{savedNotice ? "Saved!" : "Save"}</span>

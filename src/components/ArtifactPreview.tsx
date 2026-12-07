@@ -16,17 +16,17 @@ export function ArtifactPreview() {
           animate={{ width: "44%", opacity: 1 }}
           exit={{ width: 0, opacity: 0 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="hidden lg:flex flex-col h-full border-l-[3px] border-black bg-[#FFFBEB] text-black overflow-hidden shrink-0"
+          className="hidden lg:flex flex-col h-full border-l border-[var(--border-subtle)] bg-[#F5E6C8] text-[#4E342E] overflow-hidden shrink-0"
         >
-          <div className="h-16 flex items-center justify-between px-4 border-b-[3px] border-black bg-[#FFEB3B]">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="h-16 flex items-center justify-between px-4 border-b border-[var(--border-subtle)] bg-[#EFE0BE]">
+            <span className="text-xs font-mono uppercase tracking-wider">
               {artifact.title}
             </span>
             <button
               type="button"
               aria-label="Close preview"
               onClick={() => setArtifact(null)}
-              className="p-1.5 rounded-none border-[2px] border-black bg-[#FF5252] text-black nb-press cursor-pointer"
+              className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[#8B4513] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

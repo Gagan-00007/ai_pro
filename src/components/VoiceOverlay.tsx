@@ -383,7 +383,7 @@ export function VoiceOverlay() {
               type="button"
               onClick={() => setVoiceOverlayOpen(false)}
               aria-label="Close voice mode"
-              className="p-2 rounded-none border-[3px] border-black bg-[#FF5252] text-black shadow-[3px_3px_0_#000] nb-press cursor-pointer"
+              className="p-2 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[#8B4513] transition-colors duration-200 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -438,10 +438,10 @@ export function VoiceOverlay() {
                   void startListening();
                 }
               }}
-              className={`p-4 rounded-none border-[3px] border-black shadow-[4px_4px_0_#000] nb-press cursor-pointer ${
+              className={`p-4 rounded-full border border-[var(--border-strong)] transition-colors duration-200 cursor-pointer ${
                 muted
-                  ? "bg-[#FF5252] text-black"
-                  : "bg-[#FFEB3B] text-black"
+                  ? "bg-[#E8B4B8] text-[#4E342E]"
+                  : "bg-[#D4A574] text-[#4E342E]"
               }`}
               aria-label={muted ? "Unmute microphone" : "Mute microphone"}
               title={muted ? "Unmute mic" : "Mute mic"}
@@ -456,7 +456,7 @@ export function VoiceOverlay() {
             <button
               type="button"
               onClick={handleInterrupt}
-              className="px-5 py-3.5 rounded-none nb-button text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
+              className="px-5 py-3.5 rounded-sm film-button text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
             >
               <Square className="w-3.5 h-3.5 fill-current" />
               <span>Interrupt / Tap to Talk</span>

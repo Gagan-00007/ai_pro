@@ -391,7 +391,7 @@ export function ChatApp() {
 
         <main className="flex-1 flex flex-col min-w-0 h-full relative">
           {/* Top Bar */}
-          <header className="h-16 shrink-0 px-5 flex items-center justify-between border-b-[3px] border-black bg-[var(--bg-primary)] z-20">
+          <header className="h-16 shrink-0 px-5 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] film-leak z-20">
             <div className="flex items-center gap-3">
               {!sidebarOpen && (
                 <button
@@ -399,7 +399,7 @@ export function ChatApp() {
                   onClick={() => setSidebarOpen(true)}
                   aria-label="Open sidebar"
                   title="Open sidebar"
-                  className="p-2 rounded-none border-[3px] border-black bg-[#FFEB3B] text-black shadow-[3px_3px_0_#000] nb-press cursor-pointer"
+                  className="p-2 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
                 >
                   <PanelLeft className="w-4 h-4" />
                 </button>
@@ -408,13 +408,13 @@ export function ChatApp() {
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-none border-[3px] border-black bg-[#FFFFFF] text-black shadow-[3px_3px_0_#000] nb-press text-xs font-bold cursor-pointer"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors duration-200 text-xs cursor-pointer"
               >
-                <span className="uppercase tracking-wider">
+                <span className="uppercase tracking-wider font-medium">
                   {usingHosted ? "Granite" : PROVIDERS[activePid].shortName}
                 </span>
-                <span>/</span>
-                <span className="font-mono max-w-[140px] sm:max-w-[220px] truncate">
+                <span className="text-[var(--text-muted)]">/</span>
+                <span className="font-mono max-w-[140px] sm:max-w-[220px] truncate text-[var(--text-secondary)]">
                   {usingHosted ? hostedModel : activeCfg?.selectedModel}
                 </span>
               </button>
@@ -424,8 +424,10 @@ export function ChatApp() {
                   type="button"
                   onClick={() => setSettingsOpen(true)}
                   title="Remaining free IBM Granite tokens (click to add your own key)"
-                  className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-none border-[3px] border-black text-black shadow-[3px_3px_0_#000] nb-press text-xs font-mono font-bold cursor-pointer ${
-                    tokenBalance > 0 ? "bg-[#4CAF50]" : "bg-[#FF5252]"
+                  className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm border border-[var(--border-strong)] text-xs font-mono transition-colors duration-200 cursor-pointer ${
+                    tokenBalance > 0
+                      ? "bg-[#4A7B7C] text-white"
+                      : "bg-[#E8B4B8] text-[#4E342E]"
                   }`}
                 >
                   <span>{tokenBalance.toLocaleString()} TOK</span>
@@ -436,7 +438,7 @@ export function ChatApp() {
                 <button
                   type="button"
                   onClick={() => setSettingsOpen(true)}
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-none nb-button text-xs uppercase tracking-wider cursor-pointer"
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-sm film-button text-xs uppercase tracking-wider cursor-pointer"
                 >
                   <KeyRound className="w-3.5 h-3.5" />
                   <span>Add API Key</span>
@@ -449,7 +451,7 @@ export function ChatApp() {
                 <button
                   type="button"
                   onClick={() => setAuthModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-none border-[3px] border-black bg-[#4CAF50] text-black shadow-[3px_3px_0_#000] nb-press text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm film-button text-xs uppercase tracking-wider cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Sign In</span>
@@ -462,10 +464,10 @@ export function ChatApp() {
                     onClick={() => setMemorySheetOpen(true)}
                     aria-label="Conversation Data Sheet"
                     title="Conversation Data Sheet (Memory)"
-                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-none border-[3px] border-black text-black shadow-[3px_3px_0_#000] nb-press text-xs font-bold cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm border border-[var(--border-subtle)] text-[#4E342E] hover:border-[var(--border-strong)] transition-colors duration-200 text-xs cursor-pointer ${
                       activeConversation?.memorySheet
-                        ? "bg-[#FFEB3B]"
-                        : "bg-[#FFFFFF]"
+                        ? "bg-[#D4A574]"
+                        : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
                     }`}
                   >
                     <Database className="w-3.5 h-3.5" />
@@ -476,7 +478,7 @@ export function ChatApp() {
                     onClick={exportMarkdown}
                     aria-label="Export chat as Markdown"
                     title="Export chat as Markdown"
-                    className="p-2 rounded-none border-[3px] border-black bg-[#4CAF50] text-black shadow-[3px_3px_0_#000] nb-press cursor-pointer"
+                    className="p-2 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
                   >
                     <Download className="w-4 h-4" />
                   </button>
@@ -487,7 +489,7 @@ export function ChatApp() {
                 onClick={() => setCommandPaletteOpen(true)}
                 aria-label="Open Command Palette"
                 title="Command Palette (Ctrl+K)"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-none border-[3px] border-black bg-[#2196F3] text-black shadow-[3px_3px_0_#000] nb-press text-xs font-bold cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors duration-200 text-xs cursor-pointer"
               >
                 <Command className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline font-mono text-[11px]">K</span>
@@ -497,23 +499,28 @@ export function ChatApp() {
 
           {/* Chat Area */}
           {isHero ? (
-            <div className="flex-1 flex flex-col items-center justify-center px-6 pb-12 overflow-y-auto">
+            <div className="flex-1 flex flex-col items-center justify-center px-6 pb-12 overflow-y-auto fade-in">
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.45, ease: "easeOut" }}
                 className="flex flex-col items-center text-center mb-8"
               >
-                <div className="w-14 h-14 rounded-none border-[4px] border-black bg-[#FFEB3B] text-black shadow-[6px_6px_0_#000] flex items-center justify-center mb-5">
-                  <GrokLogo size={28} />
+                <div className="photo w-16 h-16 bg-[#F5E6C8] text-[#4E342E] flex items-center justify-center mb-5 p-2">
+                  <GrokLogo size={26} />
                 </div>
-                <span className="nb-tag mb-3">Neubrutalist AI Workspace</span>
-                <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mb-3">
+                <span className="text-[11px] font-mono uppercase tracking-[0.18em] px-2.5 py-1 border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] mb-3">
+                  Analog Film AI Studio
+                </span>
+                <h1 className="text-3xl sm:text-5xl font-normal tracking-tight mb-3">
                   What&apos;s on your{" "}
-                  <span className="nb-highlight">mind?</span>
+                  <span className="italic underline decoration-[#4A7B7C] decoration-2 underline-offset-4">
+                    mind?
+                  </span>
                 </h1>
-                <p className="text-xs sm:text-sm font-medium text-[var(--text-secondary)] max-w-md">
-                  Bring your own API key. Type or speak in real time.
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-md">
+                  Warm analog workspace. Bring your own API key, type or speak
+                  in real time.
                 </p>
               </motion.div>
 
@@ -527,26 +534,26 @@ export function ChatApp() {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 0.1, duration: 0.28 }}
-                className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl"
+                transition={{ delay: 0.15, duration: 0.45 }}
+                className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full max-w-2xl"
               >
                 {STARTER_CHIPS.map((chip, idx) => {
                   const chipColors = [
-                    "bg-[#FFEB3B]",
-                    "bg-[#2196F3]",
-                    "bg-[#4CAF50]",
-                    "bg-[#FF9800]",
+                    "bg-[#FBF4E4]",
+                    "bg-[#E8B4B8]/60",
+                    "bg-[#D4A574]/45",
+                    "bg-[#EFE0BE]",
                   ];
                   return (
                     <button
                       key={chip}
                       type="button"
                       onClick={() => void handleSend(chip, [])}
-                      className={`flex items-start gap-2.5 p-3.5 rounded-none border-[3px] border-black text-black shadow-[5px_5px_0_#000] nb-press text-left text-xs font-bold cursor-pointer ${
+                      className={`film-card film-leak flex items-start gap-2.5 p-3.5 rounded-sm text-[#4E342E] text-left text-xs cursor-pointer ${
                         chipColors[idx % chipColors.length]
                       }`}
                     >
-                      <Sparkles className="w-4 h-4 shrink-0 mt-0.5" />
+                      <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-[#8B4513]" />
                       <span>{chip}</span>
                     </button>
                   );
@@ -555,7 +562,7 @@ export function ChatApp() {
             </div>
           ) : (
             <>
-              <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-8">
+              <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-8 fade-in">
                 <div className="max-w-3xl mx-auto">
                   {messages.map((msg, idx) => (
                     <MessageItem
@@ -571,7 +578,7 @@ export function ChatApp() {
                 </div>
               </div>
 
-              <div className="shrink-0 px-4 sm:px-6 pb-5 pt-3 border-t-[3px] border-black bg-[var(--bg-primary)]">
+              <div className="shrink-0 px-4 sm:px-6 pb-5 pt-3 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
                 <Composer
                   isHero={false}
                   isStreaming={isStreaming}
