@@ -30,6 +30,7 @@ export async function GET(req: NextRequest) {
     authenticated: true,
     tokenBalance: credits.tokenBalance,
     tokensUsed: credits.tokensUsed,
+    error: credits.error || null,
     hostedAvailable: hosted.available,
     hostedProvider: hosted.provider,
     hostedModel: hosted.model,

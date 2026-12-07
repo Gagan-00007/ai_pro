@@ -68,6 +68,7 @@ export async function getUserFromAuthHeader(
 export async function getOrInitUserCredits(userId: string): Promise<{
   tokenBalance: number;
   tokensUsed: number;
+  error?: string;
 }> {
   const admin = getSupabaseAdmin();
   const { defaultTokens } = getHostedConfig();
@@ -83,7 +84,7 @@ export async function getOrInitUserCredits(userId: string): Promise<{
 
   if (error) {
     console.error("Error fetching user_credits:", error.message);
-    return { tokenBalance: 0, tokensUsed: 0 };
+    return { tokenBalance: 0, tokensUsed: 0, error: error.message };
   }
 
   if (data) {
