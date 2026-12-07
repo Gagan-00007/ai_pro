@@ -40,6 +40,7 @@ export interface Conversation {
   id: string;
   title: string;
   pinned?: boolean;
+  memorySheet?: string;
   createdAt: number;
   updatedAt: number;
   messages: Message[];

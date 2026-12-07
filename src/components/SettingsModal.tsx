@@ -33,6 +33,11 @@ export function SettingsModal() {
   const updateVoiceSettings = useChatStore((s) => s.updateVoiceSettings);
   const clearAllConversations = useChatStore((s) => s.clearAllConversations);
   const importData = useChatStore((s) => s.importData);
+  const user = useChatStore((s) => s.user);
+  const tokenBalance = useChatStore((s) => s.tokenBalance);
+  const useHostedCredits = useChatStore((s) => s.useHostedCredits);
+  const setUseHostedCredits = useChatStore((s) => s.setUseHostedCredits);
+  const setAuthModalOpen = useChatStore((s) => s.setAuthModalOpen);
 
   const [tab, setTab] = useState<"keys" | "persona" | "voice" | "data">("keys");
   const [showKey, setShowKey] = useState(false);
@@ -180,6 +185,57 @@ export function SettingsModal() {
             <div className="p-5 overflow-y-auto space-y-5">
               {tab === "keys" && (
                 <>
+                  {/* Mode Switch: Hosted Free Granite Credits vs Own API Key */}
+                  <div className="p-3.5 rounded-none border-[3px] border-black bg-[#FFEB3B] text-black shadow-[4px_4px_0_#000] space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider">
+                        API Mode
+                      </span>
+                      {user ? (
+                        <span className="font-mono text-xs font-bold px-2 py-0.5 border-[2px] border-black bg-[#4CAF50]">
+                          {tokenBalance !== null
+                            ? `${tokenBalance.toLocaleString()} Free Tokens`
+                            : "Loading credits..."}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSettingsOpen(false);
+                            setAuthModalOpen(true);
+                          }}
+                          className="text-xs font-bold underline cursor-pointer"
+                        >
+                          Sign in for 50,000 free Granite tokens
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setUseHostedCredits(true)}
+                        className={`px-3 py-2 text-xs font-bold border-[2px] border-black cursor-pointer ${
+                          useHostedCredits
+                            ? "bg-black text-white shadow-[2px_2px_0_#2196F3]"
+                            : "bg-[#FFFFFF] text-black"
+                        }`}
+                      >
+                        Free Granite Credits
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setUseHostedCredits(false)}
+                        className={`px-3 py-2 text-xs font-bold border-[2px] border-black cursor-pointer ${
+                          !useHostedCredits
+                            ? "bg-black text-white shadow-[2px_2px_0_#2196F3]"
+                            : "bg-[#FFFFFF] text-black"
+                        }`}
+                      >
+                        My Own Key (BYOK)
+                      </button>
+                    </div>
+                  </div>
+
                   {/* Provider Selector Grid */}
                   <div>
                     <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">

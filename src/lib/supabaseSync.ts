@@ -6,6 +6,7 @@ interface DbConversation {
   user_id: string;
   title: string;
   pinned: boolean;
+  memory_sheet: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -74,6 +75,7 @@ export async function fetchUserConversations(
     id: c.id,
     title: c.title,
     pinned: c.pinned,
+    memorySheet: c.memory_sheet || "",
     createdAt: new Date(c.created_at).getTime(),
     updatedAt: new Date(c.updated_at).getTime(),
     messages: msgByConv.get(c.id) || [],
@@ -92,6 +94,7 @@ export async function upsertConversationRemote(
     user_id: userId,
     title: conv.title,
     pinned: Boolean(conv.pinned),
+    memory_sheet: conv.memorySheet || "",
     created_at: new Date(conv.createdAt).toISOString(),
     updated_at: new Date(conv.updatedAt).toISOString(),
   });

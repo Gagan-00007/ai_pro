@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Mic, MicOff, Square, X } from "lucide-react";
 import { useChatStore } from "@/store/chatStore";
 import { buildSystemPrompt, PROVIDERS } from "@/lib/providers";
+import { buildContextWindow } from "@/lib/memorySheet";
+import { getSupabaseClient } from "@/lib/supabase";
 import { OrbState, VoiceOrb } from "./VoiceOrb";
 
 interface SpeechRecognitionEventLike {
@@ -37,6 +39,10 @@ export function VoiceOverlay() {
   const createConversation = useChatStore((s) => s.createConversation);
   const addMessage = useChatStore((s) => s.addMessage);
   const updateMessage = useChatStore((s) => s.updateMessage);
+  const user = useChatStore((s) => s.user);
+  const useHostedCredits = useChatStore((s) => s.useHostedCredits);
+  const hostedModel = useChatStore((s) => s.hostedModel);
+  const refreshCredits = useChatStore((s) => s.refreshCredits);
 
   const [orbState, setOrbState] = useState<OrbState>("idle");
   const [audioLevel, setAudioLevel] = useState(0);
@@ -187,9 +193,20 @@ export function VoiceOverlay() {
     const activePid = settings.activeProvider;
     const cfg = settings.providers[activePid];
     const meta = PROVIDERS[activePid];
+    const hasPersonalKey =
+      Boolean(cfg.apiKey?.trim()) || activePid === "custom";
+    const usingHosted = !hasPersonalKey && useHostedCredits;
 
-    if (!cfg.apiKey && activePid !== "custom") {
+    if (!hasPersonalKey && !usingHosted) {
       setErrorMsg(`No API key set for ${meta.name}. Open Settings to add one.`);
+      setOrbState("idle");
+      return;
+    }
+
+    if (usingHosted && !user) {
+      setErrorMsg(
+        "Sign in to use free IBM Granite tokens, or add your own API key."
+      );
       setOrbState("idle");
       return;
     }
@@ -213,35 +230,53 @@ export function VoiceOverlay() {
       isStreaming: true,
     });
 
-    const conv = conversations.find((c) => c.id === convId);
+    const conv = useChatStore
+      .getState()
+      .conversations.find((c) => c.id === convId);
+    const { memoryPrompt, recentMessages } = buildContextWindow(
+      conv?.messages || [],
+      conv?.memorySheet
+    );
     const history = [
-      ...(conv?.messages || []).map((m) => ({
+      ...recentMessages.map((m) => ({
         role: m.role,
         content: m.content,
       })),
-      { role: "user" as const, content: spokenText },
     ];
 
     const controller = new AbortController();
     abortRef.current = controller;
 
     try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (usingHosted) {
+        const sb = getSupabaseClient();
+        const session = sb ? (await sb.auth.getSession()).data.session : null;
+        if (session?.access_token) {
+          headers["Authorization"] = `Bearer ${session.access_token}`;
+        }
+      }
+
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         signal: controller.signal,
         body: JSON.stringify({
           provider: activePid,
           apiKey: cfg.apiKey,
           baseUrl: cfg.baseUrl || meta.defaultBaseUrl,
           projectId: cfg.projectId,
-          model: cfg.selectedModel,
+          model: usingHosted ? hostedModel : cfg.selectedModel,
+          useHosted: usingHosted,
           messages: history,
-          systemPrompt: buildSystemPrompt(
-            settings.persona,
-            settings.customSystemPrompt,
-            settings.mode
-          ),
+          systemPrompt:
+            buildSystemPrompt(
+              settings.persona,
+              settings.customSystemPrompt,
+              settings.mode
+            ) + memoryPrompt,
         }),
       });
 
@@ -280,6 +315,9 @@ export function VoiceOverlay() {
       }
 
       updateMessage(convId, assistantId, { isStreaming: false });
+      if (usingHosted) {
+        void refreshCredits();
+      }
       speakReply(fullReply, () => {
         if (!muted && useChatStore.getState().voiceOverlayOpen) {
           void startListening();

@@ -12,6 +12,7 @@ import {
   ThemeMode,
 } from "@/types/chat";
 import { PROVIDERS } from "@/lib/providers";
+import { getSupabaseClient } from "@/lib/supabase";
 import {
   clearAllRemoteConversations,
   deleteConversationRemote,
@@ -92,6 +93,11 @@ export interface ChatState {
   user: AuthUser | null;
   syncing: boolean;
   authModalOpen: boolean;
+  tokenBalance: number | null;
+  tokensUsed: number;
+  hostedAvailable: boolean;
+  hostedModel: string;
+  useHostedCredits: boolean;
   conversations: Conversation[];
   activeConversationId: string | null;
   settings: AppSettings;
@@ -99,15 +105,19 @@ export interface ChatState {
   settingsOpen: boolean;
   voiceOverlayOpen: boolean;
   commandPaletteOpen: boolean;
+  memorySheetOpen: boolean;
   artifactContent: { title: string; language: string; code: string } | null;
 
   hydrate: () => void;
   setUser: (user: AuthUser | null) => Promise<void>;
+  refreshCredits: () => Promise<void>;
+  setUseHostedCredits: (useHosted: boolean) => void;
   setAuthModalOpen: (open: boolean) => void;
   setSidebarOpen: (open: boolean) => void;
   setSettingsOpen: (open: boolean) => void;
   setVoiceOverlayOpen: (open: boolean) => void;
   setCommandPaletteOpen: (open: boolean) => void;
+  setMemorySheetOpen: (open: boolean) => void;
   setArtifactContent: (
     artifact: { title: string; language: string; code: string } | null
   ) => void;
@@ -129,6 +139,7 @@ export interface ChatState {
   deleteConversation: (id: string) => void;
   renameConversation: (id: string, title: string) => void;
   togglePinConversation: (id: string) => void;
+  updateConversationMemory: (id: string, memorySheet: string) => void;
   clearAllConversations: () => void;
 
   addMessage: (conversationId: string, message: Message) => void;
@@ -179,6 +190,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
   user: null,
   syncing: false,
   authModalOpen: false,
+  tokenBalance: null,
+  tokensUsed: 0,
+  hostedAvailable: false,
+  hostedModel: "ibm/granite-4-h-small",
+  useHostedCredits: true,
   conversations: [],
   activeConversationId: null,
   settings: DEFAULT_SETTINGS,
@@ -186,6 +202,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   settingsOpen: false,
   voiceOverlayOpen: false,
   commandPaletteOpen: false,
+  memorySheetOpen: false,
   artifactContent: null,
 
   hydrate: () => {
@@ -262,7 +279,32 @@ export const useChatStore = create<ChatState>((set, get) => ({
       settings,
       sidebarOpen: !isMobile,
     });
+    void get().refreshCredits();
   },
+
+  refreshCredits: async () => {
+    try {
+      const sb = getSupabaseClient();
+      const session = sb ? (await sb.auth.getSession()).data.session : null;
+      const headers: Record<string, string> = {};
+      if (session?.access_token) {
+        headers["Authorization"] = `Bearer ${session.access_token}`;
+      }
+      const res = await fetch("/api/credits", { headers });
+      if (!res.ok) return;
+      const data = await res.json();
+      set({
+        tokenBalance: data.tokenBalance ?? null,
+        tokensUsed: data.tokensUsed ?? 0,
+        hostedAvailable: Boolean(data.hostedAvailable),
+        hostedModel: data.hostedModel || "ibm/granite-4-h-small",
+      });
+    } catch {
+      // Ignore network errors
+    }
+  },
+
+  setUseHostedCredits: (useHostedCredits) => set({ useHostedCredits }),
 
   setUser: async (user) => {
     set({ user });
@@ -274,13 +316,17 @@ export const useChatStore = create<ChatState>((set, get) => ({
       } catch {
         // Ignore
       }
-      set({ conversations: localChats, activeConversationId: null });
+      set({ conversations: localChats, activeConversationId: null, tokenBalance: null });
+      void get().refreshCredits();
       return;
     }
 
     set({ syncing: true });
     try {
-      const remote = await fetchUserConversations(user.id);
+      const [remote] = await Promise.all([
+        fetchUserConversations(user.id),
+        get().refreshCredits(),
+      ]);
       set({ conversations: remote });
     } finally {
       set({ syncing: false });
@@ -291,6 +337,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   setSettingsOpen: (open) => set({ settingsOpen: open }),
   setVoiceOverlayOpen: (open) => set({ voiceOverlayOpen: open }),
   setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),
+  setMemorySheetOpen: (open) => set({ memorySheetOpen: open }),
   setArtifactContent: (artifact) => set({ artifactContent: artifact }),
 
   setTheme: (theme) => {
@@ -405,6 +452,19 @@ export const useChatStore = create<ChatState>((set, get) => ({
   togglePinConversation: (id) => {
     const conversations = get().conversations.map((c) =>
       c.id === id ? { ...c, pinned: !c.pinned } : c
+    );
+    persistChats(conversations);
+    set({ conversations });
+    const user = get().user;
+    const updated = conversations.find((c) => c.id === id);
+    if (user && updated) {
+      void upsertConversationRemote(user.id, updated);
+    }
+  },
+
+  updateConversationMemory: (id, memorySheet) => {
+    const conversations = get().conversations.map((c) =>
+      c.id === id ? { ...c, memorySheet, updatedAt: Date.now() } : c
     );
     persistChats(conversations);
     set({ conversations });

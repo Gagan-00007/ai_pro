@@ -5,9 +5,13 @@ create table if not exists public.conversations (
   user_id uuid not null references auth.users(id) on delete cascade,
   title text not null default 'New Chat',
   pinned boolean not null default false,
+  memory_sheet text default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.conversations
+  add column if not exists memory_sheet text default '';
 
 create table if not exists public.messages (
   id uuid primary key,

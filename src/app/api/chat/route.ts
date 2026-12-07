@@ -1,5 +1,11 @@
 import { NextRequest } from "next/server";
 import { Attachment, ProviderId } from "@/types/chat";
+import {
+  deductUserTokens,
+  getHostedConfig,
+  getOrInitUserCredits,
+  getUserFromAuthHeader,
+} from "@/lib/supabaseAdmin";
 
 interface IncomingMessage {
   role: "user" | "assistant" | "system";
@@ -16,6 +22,7 @@ interface ChatRequestBody {
   messages: IncomingMessage[];
   systemPrompt?: string;
   test?: boolean;
+  useHosted?: boolean;
 }
 
 function encodeSSE(payload: Record<string, unknown>): Uint8Array {
@@ -90,16 +97,55 @@ function buildOpenAIMessages(
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as ChatRequestBody;
-    const {
+    let {
       provider,
       apiKey,
       baseUrl,
       projectId,
       model,
-      messages,
-      systemPrompt,
-      test,
     } = body;
+    const { messages, systemPrompt, test, useHosted } = body;
+
+    let hostedUserId: string | null = null;
+    if (useHosted && !test) {
+      const user = await getUserFromAuthHeader(req.headers.get("authorization"));
+      if (!user) {
+        return Response.json(
+          {
+            error:
+              "Please sign in to use free Granite tokens, or add your own API key in Settings.",
+          },
+          { status: 401 }
+        );
+      }
+      const hosted = getHostedConfig();
+      if (!hosted.available) {
+        return Response.json(
+          {
+            error:
+              "Hosted Granite API key is not configured on the server yet. Add HOSTED_API_KEY in .env.local or use your own API key in Settings.",
+          },
+          { status: 503 }
+        );
+      }
+      const credits = await getOrInitUserCredits(user.id);
+      if (credits.tokenBalance <= 0) {
+        return Response.json(
+          {
+            error:
+              "Your free token allowance is used up. Add your own API key in Settings to continue.",
+          },
+          { status: 402 }
+        );
+      }
+
+      hostedUserId = user.id;
+      provider = hosted.provider;
+      apiKey = hosted.apiKey;
+      baseUrl = hosted.baseUrl;
+      projectId = hosted.projectId;
+      model = hosted.model;
+    }
 
     if (!model) {
       return Response.json({ error: "Model is required" }, { status: 400 });
@@ -110,6 +156,29 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    const inputChars =
+      (systemPrompt?.length || 0) +
+      messages.reduce((sum, m) => sum + (m.content?.length || 0), 0);
+    const inputTokenEst = Math.max(1, Math.ceil(inputChars / 4));
+
+    const wrapHostedUsage = (sseStream: ReadableStream<Uint8Array>) => {
+      if (!hostedUserId) return sseStream;
+      const uid = hostedUserId;
+      let outChars = 0;
+      const decoder = new TextDecoder();
+      const transform = new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, controller) {
+          outChars += decoder.decode(chunk, { stream: true }).length;
+          controller.enqueue(chunk);
+        },
+        async flush() {
+          const outTokens = Math.max(1, Math.ceil(outChars / 8));
+          await deductUserTokens(uid, inputTokenEst + outTokens);
+        },
+      });
+      return sseStream.pipeThrough(transform);
+    };
 
     // 1. Anthropic Claude
     if (provider === "anthropic") {
@@ -218,7 +287,7 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      return new Response(stream, {
+      return new Response(wrapHostedUsage(stream), {
         headers: {
           "Content-Type": "text/event-stream",
           "Cache-Control": "no-cache",
@@ -346,7 +415,7 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      return new Response(stream, {
+      return new Response(wrapHostedUsage(stream), {
         headers: {
           "Content-Type": "text/event-stream",
           "Cache-Control": "no-cache",
@@ -466,7 +535,7 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      return new Response(stream, {
+      return new Response(wrapHostedUsage(stream), {
         headers: {
           "Content-Type": "text/event-stream",
           "Cache-Control": "no-cache",
@@ -571,7 +640,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    return new Response(stream, {
+    return new Response(wrapHostedUsage(stream), {
       headers: {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache",

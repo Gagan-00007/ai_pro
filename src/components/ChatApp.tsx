@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import {
   Command,
+  Database,
   Download,
   KeyRound,
   LogIn,
@@ -25,8 +26,10 @@ import { VoiceOverlay } from "./VoiceOverlay";
 import { CommandPalette } from "./CommandPalette";
 import { ArtifactPreview } from "./ArtifactPreview";
 import { AuthModal } from "./AuthModal";
+import { MemorySheetModal } from "./MemorySheetModal";
 import { GrokLogo } from "./GrokLogo";
 import { getSupabaseClient } from "@/lib/supabase";
+import { buildContextWindow, generateMemorySheet } from "@/lib/memorySheet";
 
 const STARTER_CHIPS = [
   "Explain quantum computing like I'm a senior engineer",
@@ -48,7 +51,16 @@ export function ChatApp() {
   const createConversation = useChatStore((s) => s.createConversation);
   const setUser = useChatStore((s) => s.setUser);
   const user = useChatStore((s) => s.user);
+  const tokenBalance = useChatStore((s) => s.tokenBalance);
+  const hostedAvailable = useChatStore((s) => s.hostedAvailable);
+  const hostedModel = useChatStore((s) => s.hostedModel);
+  const useHostedCredits = useChatStore((s) => s.useHostedCredits);
+  const refreshCredits = useChatStore((s) => s.refreshCredits);
   const setAuthModalOpen = useChatStore((s) => s.setAuthModalOpen);
+  const setMemorySheetOpen = useChatStore((s) => s.setMemorySheetOpen);
+  const updateConversationMemory = useChatStore(
+    (s) => s.updateConversationMemory
+  );
   const addMessage = useChatStore((s) => s.addMessage);
   const updateMessage = useChatStore((s) => s.updateMessage);
   const truncateFromMessage = useChatStore((s) => s.truncateFromMessage);
@@ -134,8 +146,11 @@ export function ChatApp() {
     const activePid = settings.activeProvider;
     const cfg = settings.providers[activePid];
     const meta = PROVIDERS[activePid];
+    const hasPersonalKey =
+      Boolean(cfg.apiKey?.trim()) || activePid === "custom";
+    const usingHosted = !hasPersonalKey && useHostedCredits;
 
-    if (!cfg.apiKey?.trim() && activePid !== "custom") {
+    if (!hasPersonalKey && !usingHosted) {
       setSettingsOpen(true);
       addMessage(convId, {
         id: crypto.randomUUID(),
@@ -147,10 +162,27 @@ export function ChatApp() {
       return;
     }
 
+    if (usingHosted && !user) {
+      setAuthModalOpen(true);
+      addMessage(convId, {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        content: "",
+        createdAt: Date.now(),
+        error:
+          "Sign in to use your free IBM Granite token credits, or add your own API key in Settings.",
+      });
+      return;
+    }
+
     const conv = useChatStore
       .getState()
       .conversations.find((c) => c.id === convId);
-    const history = (conv?.messages || []).map((m) => ({
+    const { memoryPrompt, recentMessages } = buildContextWindow(
+      conv?.messages || [],
+      conv?.memorySheet
+    );
+    const history = recentMessages.map((m) => ({
       role: m.role,
       content: m.content,
       attachments: m.attachments,
@@ -162,8 +194,8 @@ export function ChatApp() {
       role: "assistant",
       content: "",
       createdAt: Date.now(),
-      model: cfg.selectedModel,
-      provider: activePid,
+      model: usingHosted ? hostedModel : cfg.selectedModel,
+      provider: usingHosted ? "ibm" : activePid,
       isStreaming: true,
     });
 
@@ -175,9 +207,20 @@ export function ChatApp() {
     let fullReasoning = "";
 
     try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (usingHosted) {
+        const sb = getSupabaseClient();
+        const session = sb ? (await sb.auth.getSession()).data.session : null;
+        if (session?.access_token) {
+          headers["Authorization"] = `Bearer ${session.access_token}`;
+        }
+      }
+
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         signal: controller.signal,
         body: JSON.stringify({
           provider: activePid,
@@ -185,12 +228,14 @@ export function ChatApp() {
           baseUrl: cfg.baseUrl?.trim() || meta.defaultBaseUrl,
           projectId: cfg.projectId?.trim(),
           model: cfg.selectedModel,
+          useHosted: usingHosted,
           messages: history,
-          systemPrompt: buildSystemPrompt(
-            settings.persona,
-            settings.customSystemPrompt,
-            settings.mode
-          ),
+          systemPrompt:
+            buildSystemPrompt(
+              settings.persona,
+              settings.customSystemPrompt,
+              settings.mode
+            ) + memoryPrompt,
         }),
       });
 
@@ -240,11 +285,37 @@ export function ChatApp() {
         tokenEstimate: estimateTokens(fullText + fullReasoning),
       });
 
+      if (usingHosted) {
+        void refreshCredits();
+      }
+
       if (settings.voice.autoSpeak && fullText) {
         const cleanAnswer = fullText
           .replace(/<think>[\s\S]*?<\/think>/g, "")
           .trim();
         if (cleanAnswer) handleSpeak(cleanAnswer, assistantId);
+      }
+
+      // Auto-update per-conversation Data Sheet every 4 messages starting at 6
+      const latestConv = useChatStore
+        .getState()
+        .conversations.find((c) => c.id === convId);
+      if (
+        latestConv &&
+        latestConv.messages.length >= 6 &&
+        latestConv.messages.length % 4 === 2
+      ) {
+        void generateMemorySheet({
+          existingSheet: latestConv.memorySheet || "",
+          messages: latestConv.messages,
+          settings,
+        })
+          .then((sheet) => {
+            if (sheet) updateConversationMemory(convId, sheet);
+          })
+          .catch(() => {
+            // Non-blocking background memory update
+          });
       }
     } catch (err) {
       if ((err as Error).name === "AbortError") {
@@ -311,6 +382,7 @@ export function ChatApp() {
   const activeCfg = settings.providers[activePid];
   const hasKey =
     Boolean(activeCfg?.apiKey?.trim()) || activePid === "custom";
+  const usingHosted = !hasKey && useHostedCredits;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -339,15 +411,28 @@ export function ChatApp() {
                 className="flex items-center gap-2 px-3 py-1.5 rounded-none border-[3px] border-black bg-[#FFFFFF] text-black shadow-[3px_3px_0_#000] nb-press text-xs font-bold cursor-pointer"
               >
                 <span className="uppercase tracking-wider">
-                  {PROVIDERS[activePid].shortName}
+                  {usingHosted ? "Granite" : PROVIDERS[activePid].shortName}
                 </span>
                 <span>/</span>
                 <span className="font-mono max-w-[140px] sm:max-w-[220px] truncate">
-                  {activeCfg?.selectedModel}
+                  {usingHosted ? hostedModel : activeCfg?.selectedModel}
                 </span>
               </button>
 
-              {!hasKey && (
+              {usingHosted && user && tokenBalance !== null && (
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(true)}
+                  title="Remaining free IBM Granite tokens (click to add your own key)"
+                  className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-none border-[3px] border-black text-black shadow-[3px_3px_0_#000] nb-press text-xs font-mono font-bold cursor-pointer ${
+                    tokenBalance > 0 ? "bg-[#4CAF50]" : "bg-[#FF5252]"
+                  }`}
+                >
+                  <span>{tokenBalance.toLocaleString()} TOK</span>
+                </button>
+              )}
+
+              {!hasKey && (!user || !hostedAvailable) && (
                 <button
                   type="button"
                   onClick={() => setSettingsOpen(true)}
@@ -371,15 +456,31 @@ export function ChatApp() {
                 </button>
               )}
               {!isHero && (
-                <button
-                  type="button"
-                  onClick={exportMarkdown}
-                  aria-label="Export chat as Markdown"
-                  title="Export chat as Markdown"
-                  className="p-2 rounded-none border-[3px] border-black bg-[#4CAF50] text-black shadow-[3px_3px_0_#000] nb-press cursor-pointer"
-                >
-                  <Download className="w-4 h-4" />
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setMemorySheetOpen(true)}
+                    aria-label="Conversation Data Sheet"
+                    title="Conversation Data Sheet (Memory)"
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-none border-[3px] border-black text-black shadow-[3px_3px_0_#000] nb-press text-xs font-bold cursor-pointer ${
+                      activeConversation?.memorySheet
+                        ? "bg-[#FFEB3B]"
+                        : "bg-[#FFFFFF]"
+                    }`}
+                  >
+                    <Database className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Data Sheet</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportMarkdown}
+                    aria-label="Export chat as Markdown"
+                    title="Export chat as Markdown"
+                    className="p-2 rounded-none border-[3px] border-black bg-[#4CAF50] text-black shadow-[3px_3px_0_#000] nb-press cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -487,6 +588,7 @@ export function ChatApp() {
         <VoiceOverlay />
         <CommandPalette />
         <AuthModal />
+        <MemorySheetModal />
       </div>
     </MotionConfig>
   );
