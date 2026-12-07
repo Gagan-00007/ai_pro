@@ -76,15 +76,15 @@ export function AuthModal() {
             exit={{ scale: 0.98, opacity: 0, y: 6 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-sm border border-[var(--border-strong)] shadow-[0_12px_36px_rgba(78,52,46,0.28)] bg-[#F5E6C8] text-[#4E342E] overflow-hidden"
+            className="w-full max-w-md rounded-sm border border-[var(--border-strong)] shadow-[0_12px_36px_rgba(0,0,0,0.35)] bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)] bg-[#EFE0BE] film-leak">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] film-leak">
               <div>
-                <h2 className="text-lg font-normal tracking-tight text-[#4E342E]">
+                <h2 className="text-lg font-normal tracking-tight text-[var(--text-primary)]">
                   {mode === "signin" ? "Sign In" : "Create Account"}
                 </h2>
-                <p className="text-xs text-[#6D4C41]">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Sync your conversations securely to Supabase.
                 </p>
               </div>
@@ -92,14 +92,14 @@ export function AuthModal() {
                 type="button"
                 aria-label="Close login modal"
                 onClick={() => setOpen(false)}
-                className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[#8B4513] cursor-pointer"
+                className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[var(--border-strong)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Mode Switcher */}
-            <div className="flex gap-2 px-5 py-3 border-b border-[var(--border-subtle)] bg-[#FBF4E4]">
+            <div className="flex gap-2 px-5 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
               <button
                 type="button"
                 onClick={() => {
@@ -110,7 +110,7 @@ export function AuthModal() {
                 className={`flex-1 py-1.5 text-xs uppercase tracking-wider rounded-sm border transition-colors duration-200 cursor-pointer ${
                   mode === "signin"
                     ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
-                    : "border-[var(--border-subtle)] bg-[#F5E6C8] text-[#4E342E] hover:border-[#8B4513]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                 }`}
               >
                 Sign In
@@ -125,7 +125,7 @@ export function AuthModal() {
                 className={`flex-1 py-1.5 text-xs uppercase tracking-wider rounded-sm border transition-colors duration-200 cursor-pointer ${
                   mode === "signup"
                     ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
-                    : "border-[var(--border-subtle)] bg-[#F5E6C8] text-[#4E342E] hover:border-[#8B4513]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                 }`}
               >
                 Sign Up
@@ -135,7 +135,7 @@ export function AuthModal() {
             {/* Form */}
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
               <div>
-                <label className="block text-xs uppercase tracking-wider mb-1.5 text-[#6D4C41]">
+                <label className="block text-xs uppercase tracking-wider mb-1.5 text-[var(--text-secondary)]">
                   Email
                 </label>
                 <input
@@ -144,12 +144,12 @@ export function AuthModal() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full px-3 py-2.5 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] font-mono text-xs text-[#4E342E] focus:outline-none focus:border-[#4A7B7C]"
+                  className="w-full px-3 py-2.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#4A7B7C]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-wider mb-1.5 text-[#6D4C41]">
+                <label className="block text-xs uppercase tracking-wider mb-1.5 text-[var(--text-secondary)]">
                   Password
                 </label>
                 <input
@@ -159,7 +159,7 @@ export function AuthModal() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="w-full px-3 py-2.5 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] font-mono text-xs text-[#4E342E] focus:outline-none focus:border-[#4A7B7C]"
+                  className="w-full px-3 py-2.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#4A7B7C]"
                 />
               </div>
 
@@ -170,7 +170,7 @@ export function AuthModal() {
               )}
 
               {info && (
-                <div className="p-3 rounded-sm border border-[#4A7B7C] bg-[#D4A574]/55 text-[#4E342E] text-xs">
+                <div className="p-3 rounded-sm border border-[#4A7B7C] bg-[#D4A574] text-[#4E342E] text-xs">
                   {info}
                 </div>
               )}

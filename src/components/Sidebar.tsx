@@ -90,7 +90,7 @@ export function Sidebar() {
             animate={{ width: 272, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed md:relative z-40 h-full shrink-0 border-r border-[var(--border-subtle)] bg-[#EFE0BE] text-[#4E342E] flex flex-col overflow-hidden"
+            className="fixed md:relative z-40 h-full shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] flex flex-col overflow-hidden"
           >
             <div className="w-[272px] h-full flex flex-col">
               {/* Top Brand + New Chat */}
@@ -109,7 +109,7 @@ export function Sidebar() {
                     onClick={() => selectConversation(null)}
                     aria-label="New Chat"
                     title="New Chat (Ctrl+Shift+O)"
-                    className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] hover:border-[#8B4513] transition-colors duration-200 cursor-pointer"
+                    className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                   </button>
@@ -118,7 +118,7 @@ export function Sidebar() {
                     onClick={() => setSidebarOpen(false)}
                     aria-label="Close sidebar"
                     title="Close sidebar"
-                    className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[#8B4513] transition-colors duration-200 cursor-pointer"
+                    className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -127,15 +127,15 @@ export function Sidebar() {
 
               {/* Search */}
               <div className="p-3 border-b border-[var(--border-subtle)]">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E]">
-                  <Search className="w-3.5 h-3.5 text-[#6D4C41]" />
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]">
+                  <Search className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                   <input
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search chats..."
                     aria-label="Search conversations"
-                    className="w-full bg-transparent text-xs font-mono text-[#4E342E] placeholder:text-[#6D4C41] focus:outline-none"
+                    className="w-full bg-transparent text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none"
                   />
                 </div>
               </div>
@@ -143,7 +143,7 @@ export function Sidebar() {
               {/* Conversation List */}
               <div className="flex-1 overflow-y-auto px-2.5 py-2.5 space-y-1.5">
                 {filtered.length === 0 ? (
-                  <p className="px-3 py-6 text-center text-xs text-[#6D4C41] italic">
+                  <p className="px-3 py-6 text-center text-xs text-[var(--text-secondary)] italic">
                     {conversations.length === 0
                       ? "No conversations yet"
                       : "No matching chats"}
@@ -157,7 +157,7 @@ export function Sidebar() {
                         className={`group flex items-center justify-between gap-2 px-2.5 py-2 rounded-sm border text-xs transition-colors duration-200 cursor-pointer ${
                           active
                             ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
-                            : "border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] hover:border-[#8B4513] hover:bg-[#F5E6C8]"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
                         }`}
                         onClick={() => {
                           selectConversation(conv.id);
@@ -236,9 +236,9 @@ export function Sidebar() {
               </div>
 
               {/* Bottom Controls: Account + BYOK Settings + Theme */}
-              <div className="p-3 border-t border-[var(--border-subtle)] space-y-2.5 bg-[#F5E6C8]">
+              <div className="p-3 border-t border-[var(--border-subtle)] space-y-2.5 bg-[var(--bg-primary)]">
                 {user ? (
-                  <div className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[#D4A574]/55 text-[#4E342E] text-xs">
+                  <div className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[#D4A574] text-[#4E342E] text-xs">
                     <div className="flex items-center gap-2 min-w-0">
                       <User className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">
@@ -253,7 +253,7 @@ export function Sidebar() {
                         const sb = getSupabaseClient();
                         if (sb) void sb.auth.signOut();
                       }}
-                      className="p-1 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] hover:bg-[#E8B4B8] cursor-pointer"
+                      className="p-1 rounded-sm border border-[#4E342E]/30 bg-[#FBF4E4] text-[#4E342E] hover:bg-[#E8B4B8] cursor-pointer"
                     >
                       <LogOut className="w-3 h-3" />
                     </button>
@@ -272,10 +272,10 @@ export function Sidebar() {
                 <button
                   type="button"
                   onClick={() => setSettingsOpen(true)}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] hover:border-[#8B4513] transition-colors duration-200 text-xs cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors duration-200 text-xs cursor-pointer"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <KeyRound className="w-3.5 h-3.5 shrink-0 text-[#8B4513]" />
+                    <KeyRound className="w-3.5 h-3.5 shrink-0 text-[var(--border-strong)]" />
                     <span className="truncate">
                       {usingHosted
                         ? `Granite · ${hostedModel}`
@@ -283,7 +283,7 @@ export function Sidebar() {
                     </span>
                   </div>
                   <span
-                    className={`w-2.5 h-2.5 rounded-full border border-[#4E342E]/40 shrink-0 ${
+                    className={`w-2.5 h-2.5 rounded-full border border-[var(--border-subtle)] shrink-0 ${
                       hasKey || (usingHosted && user && hostedAvailable)
                         ? "bg-[#4A7B7C]"
                         : "bg-[#E8B4B8]"
@@ -299,7 +299,7 @@ export function Sidebar() {
                 </button>
 
                 <div className="flex items-center justify-between px-1">
-                  <span className="text-[11px] font-mono text-[#6D4C41]">
+                  <span className="text-[11px] font-mono text-[var(--text-secondary)]">
                     Ctrl+K
                   </span>
                   <button
@@ -309,7 +309,7 @@ export function Sidebar() {
                     }
                     aria-label="Toggle color theme"
                     title="Toggle Light / Dark"
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] hover:border-[#8B4513] text-xs transition-colors duration-200 cursor-pointer"
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] text-xs transition-colors duration-200 cursor-pointer"
                   >
                     {theme === "dark" ? (
                       <>

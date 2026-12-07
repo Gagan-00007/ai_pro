@@ -134,15 +134,15 @@ export function SettingsModal() {
             exit={{ scale: 0.98, opacity: 0, y: 6 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-sm border border-[var(--border-strong)] shadow-[0_12px_36px_rgba(78,52,46,0.28)] bg-[#F5E6C8] text-[#4E342E] overflow-hidden flex flex-col max-h-[88vh]"
+            className="w-full max-w-2xl rounded-sm border border-[var(--border-strong)] shadow-[0_12px_36px_rgba(0,0,0,0.35)] bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[88vh]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)] bg-[#EFE0BE] film-leak">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] film-leak">
               <div>
-                <h2 className="text-lg font-normal tracking-tight text-[#4E342E]">
+                <h2 className="text-lg font-normal tracking-tight text-[var(--text-primary)]">
                   Settings &amp; API Keys (BYOK)
                 </h2>
-                <p className="text-xs text-[#6D4C41]">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Keys stay in your browser and are never stored on any server.
                 </p>
               </div>
@@ -150,14 +150,14 @@ export function SettingsModal() {
                 type="button"
                 aria-label="Close settings"
                 onClick={() => setSettingsOpen(false)}
-                className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[#8B4513] transition-colors duration-200 cursor-pointer"
+                className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex gap-2 px-5 py-3 border-b border-[var(--border-subtle)] bg-[#FBF4E4]">
+            <div className="flex gap-2 px-5 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
               {(
                 [
                   { id: "keys", label: "API Keys" },
@@ -173,7 +173,7 @@ export function SettingsModal() {
                   className={`px-3.5 py-1.5 text-xs uppercase tracking-wider rounded-sm border transition-colors duration-200 cursor-pointer ${
                     tab === t.id
                       ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
-                      : "border-[var(--border-subtle)] bg-[#F5E6C8] text-[#4E342E] hover:border-[#8B4513]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                   }`}
                 >
                   {t.label}
@@ -186,7 +186,7 @@ export function SettingsModal() {
               {tab === "keys" && (
                 <>
                   {/* Mode Switch: Hosted Free Granite Credits vs Own API Key */}
-                  <div className="p-3.5 rounded-sm border border-[var(--border-subtle)] bg-[#D4A574]/40 text-[#4E342E] space-y-2.5">
+                  <div className="p-3.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs uppercase tracking-wider font-medium">
                         API Mode
@@ -204,7 +204,7 @@ export function SettingsModal() {
                             setSettingsOpen(false);
                             setAuthModalOpen(true);
                           }}
-                          className="text-xs underline text-[#4E342E] cursor-pointer"
+                          className="text-xs underline text-[var(--text-primary)] cursor-pointer"
                         >
                           Sign in for 50,000 free Granite tokens
                         </button>
@@ -217,7 +217,7 @@ export function SettingsModal() {
                         className={`px-3 py-2 text-xs rounded-sm border transition-colors duration-200 cursor-pointer ${
                           useHostedCredits
                             ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
-                            : "border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] hover:border-[#8B4513]"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                         }`}
                       >
                         Free Granite Credits
@@ -228,7 +228,7 @@ export function SettingsModal() {
                         className={`px-3 py-2 text-xs rounded-sm border transition-colors duration-200 cursor-pointer ${
                           !useHostedCredits
                             ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
-                            : "border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] hover:border-[#8B4513]"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                         }`}
                       >
                         My Own Key (BYOK)
@@ -259,7 +259,7 @@ export function SettingsModal() {
                             className={`flex items-center justify-between px-3 py-2.5 rounded-sm border text-left text-xs transition-colors duration-200 cursor-pointer ${
                               active
                                 ? "border-[#4A7B7C] bg-[#4A7B7C] text-white"
-                                : "border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] hover:border-[#8B4513]"
+                                : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                             }`}
                           >
                             <span className="truncate">{meta.name}</span>
@@ -273,7 +273,7 @@ export function SettingsModal() {
                   </div>
 
                   {/* Selected Provider Config */}
-                  <div className="p-4 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E] space-y-4">
+                  <div className="p-4 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
                         <h3 className="text-sm font-medium">{activeMeta.name}</h3>

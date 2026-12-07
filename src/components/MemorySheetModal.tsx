@@ -74,17 +74,17 @@ export function MemorySheetModal() {
             exit={{ scale: 0.98, opacity: 0, y: 6 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-sm border border-[var(--border-strong)] shadow-[0_12px_36px_rgba(78,52,46,0.28)] bg-[#F5E6C8] text-[#4E342E] overflow-hidden flex flex-col max-h-[86vh]"
+            className="w-full max-w-xl rounded-sm border border-[var(--border-strong)] shadow-[0_12px_36px_rgba(0,0,0,0.35)] bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[86vh]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)] bg-[#EFE0BE] film-leak">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] film-leak">
               <div className="flex items-center gap-2.5">
-                <Database className="w-5 h-5 text-[#8B4513]" />
+                <Database className="w-5 h-5 text-[var(--border-strong)]" />
                 <div>
-                  <h2 className="text-base font-normal tracking-tight text-[#4E342E]">
+                  <h2 className="text-base font-normal tracking-tight text-[var(--text-primary)]">
                     Conversation Data Sheet
                   </h2>
-                  <p className="text-xs text-[#6D4C41]">
+                  <p className="text-xs text-[var(--text-secondary)]">
                     Stored for this chat only — sent instead of full history to save tokens.
                   </p>
                 </div>
@@ -93,7 +93,7 @@ export function MemorySheetModal() {
                 type="button"
                 aria-label="Close Data Sheet"
                 onClick={() => setOpen(false)}
-                className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[#8B4513] cursor-pointer"
+                className="p-1.5 rounded-sm border border-[var(--border-subtle)] bg-[#E8B4B8] text-[#4E342E] hover:border-[var(--border-strong)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -106,7 +106,7 @@ export function MemorySheetModal() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="No facts saved yet. Chat a few turns (auto-updates at 6+ messages) or click 'Refresh with AI' to summarize key facts."
-                className="w-full p-3.5 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] font-mono text-xs text-[#4E342E] placeholder:text-[#6D4C41] focus:outline-none focus:border-[#4A7B7C] leading-relaxed"
+                className="w-full p-3.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#4A7B7C] leading-relaxed"
               />
 
               {error && (
@@ -121,7 +121,7 @@ export function MemorySheetModal() {
                     type="button"
                     onClick={handleRefresh}
                     disabled={refreshing || conv.messages.length === 0}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[#D4A574]/60 text-[#4E342E] text-xs uppercase tracking-wider hover:border-[#8B4513] disabled:opacity-40 cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[#D4A574] text-[#4E342E] text-xs uppercase tracking-wider hover:border-[var(--border-strong)] disabled:opacity-40 cursor-pointer"
                   >
                     {refreshing ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -137,7 +137,7 @@ export function MemorySheetModal() {
                       setDraft("");
                       updateConversationMemory(conv.id, "");
                     }}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] hover:bg-[#E8B4B8] text-[#4E342E] text-xs uppercase tracking-wider cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[#E8B4B8] hover:text-[#4E342E] text-[var(--text-primary)] text-xs uppercase tracking-wider cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Clear</span>

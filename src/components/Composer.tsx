@@ -298,7 +298,7 @@ export function Composer({
               type="button"
               onClick={cyclePersona}
               title={`Persona: ${PERSONAS[persona].description} (click to switch)`}
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-sm border border-[var(--border-subtle)] bg-[#D4A574]/45 text-[#4E342E] text-[11px] uppercase tracking-wider hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-sm border border-[var(--border-subtle)] bg-[#D4A574] text-[#4E342E] text-[11px] uppercase tracking-wider hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
             >
               <span>{PERSONAS[persona].label}</span>
             </button>

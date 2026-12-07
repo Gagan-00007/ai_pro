@@ -109,19 +109,19 @@ export function CommandPalette() {
             exit={{ scale: 0.98, opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-sm border border-[var(--border-strong)] shadow-[0_12px_36px_rgba(78,52,46,0.28)] bg-[#F5E6C8] text-[#4E342E] overflow-hidden"
+            className="w-full max-w-lg rounded-sm border border-[var(--border-strong)] shadow-[0_12px_36px_rgba(0,0,0,0.35)] bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-hidden"
           >
-            <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--border-subtle)] bg-[#EFE0BE]">
-              <Search className="w-4 h-4 text-[#6D4C41]" />
+            <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+              <Search className="w-4 h-4 text-[var(--text-secondary)]" />
               <input
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Type a command, provider, or chat..."
                 aria-label="Command search"
-                className="w-full bg-transparent text-sm text-[#4E342E] focus:outline-none placeholder:text-[#6D4C41]"
+                className="w-full bg-transparent text-sm text-[var(--text-primary)] focus:outline-none placeholder:text-[var(--text-secondary)]"
               />
-              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-sm border border-[var(--border-subtle)] bg-[#FBF4E4] text-[#4E342E]">
+              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]">
                 ESC
               </span>
             </div>
@@ -136,16 +136,16 @@ export function CommandPalette() {
                     setOpen(false);
                     setQuery("");
                   }}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-sm border border-transparent hover:border-[#8B4513] hover:bg-[#FBF4E4] text-xs text-[#4E342E] text-left transition-colors duration-200 cursor-pointer"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-sm border border-transparent hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] text-xs text-[var(--text-primary)] text-left transition-colors duration-200 cursor-pointer"
                 >
-                  <span className="text-[#8B4513]">{a.icon}</span>
+                  <span className="text-[var(--border-strong)]">{a.icon}</span>
                   <span>{a.label}</span>
                 </button>
               ))}
 
               {matchingChats.length > 0 && (
                 <div className="pt-2 mt-2 border-t border-[var(--border-subtle)]">
-                  <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-[#6D4C41]">
+                  <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-secondary)]">
                     Conversations
                   </div>
                   {matchingChats.map((c) => (
@@ -157,9 +157,9 @@ export function CommandPalette() {
                         setOpen(false);
                         setQuery("");
                       }}
-                      className="w-full flex items-center gap-3 px-3 py-2 rounded-sm border border-transparent hover:border-[#8B4513] hover:bg-[#FBF4E4] text-xs text-[#4E342E] text-left transition-colors duration-200 cursor-pointer"
+                      className="w-full flex items-center gap-3 px-3 py-2 rounded-sm border border-transparent hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] text-xs text-[var(--text-primary)] text-left transition-colors duration-200 cursor-pointer"
                     >
-                      <MessageSquare className="w-3.5 h-3.5 text-[#8B4513]" />
+                      <MessageSquare className="w-3.5 h-3.5 text-[var(--border-strong)]" />
                       <span className="truncate">{c.title}</span>
                     </button>
                   ))}

@@ -16,9 +16,9 @@ export function ArtifactPreview() {
           animate={{ width: "44%", opacity: 1 }}
           exit={{ width: 0, opacity: 0 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="hidden lg:flex flex-col h-full border-l border-[var(--border-subtle)] bg-[#F5E6C8] text-[#4E342E] overflow-hidden shrink-0"
+          className="hidden lg:flex flex-col h-full border-l border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-hidden shrink-0"
         >
-          <div className="h-16 flex items-center justify-between px-4 border-b border-[var(--border-subtle)] bg-[#EFE0BE]">
+          <div className="h-16 flex items-center justify-between px-4 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
             <span className="text-xs font-mono uppercase tracking-wider">
               {artifact.title}
             </span>

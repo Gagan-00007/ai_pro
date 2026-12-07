@@ -499,8 +499,9 @@ export function ChatApp() {
 
           {/* Chat Area */}
           {isHero ? (
-            <div className="flex-1 flex flex-col items-center justify-center px-6 pb-12 overflow-y-auto fade-in">
-              <motion.div
+            <div className="flex-1 flex flex-col items-center px-6 overflow-y-auto fade-in">
+              <div className="my-auto w-full flex flex-col items-center py-8">
+                <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, ease: "easeOut" }}
@@ -537,28 +538,19 @@ export function ChatApp() {
                 transition={{ delay: 0.15, duration: 0.45 }}
                 className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full max-w-2xl"
               >
-                {STARTER_CHIPS.map((chip, idx) => {
-                  const chipColors = [
-                    "bg-[#FBF4E4]",
-                    "bg-[#E8B4B8]/60",
-                    "bg-[#D4A574]/45",
-                    "bg-[#EFE0BE]",
-                  ];
-                  return (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() => void handleSend(chip, [])}
-                      className={`film-card film-leak flex items-start gap-2.5 p-3.5 rounded-sm text-[#4E342E] text-left text-xs cursor-pointer ${
-                        chipColors[idx % chipColors.length]
-                      }`}
-                    >
-                      <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-[#8B4513]" />
-                      <span>{chip}</span>
-                    </button>
-                  );
-                })}
+                {STARTER_CHIPS.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => void handleSend(chip, [])}
+                    className="film-card film-leak flex items-start gap-2.5 p-3.5 rounded-sm bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] text-left text-xs transition-colors duration-200 cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-[var(--border-strong)]" />
+                    <span>{chip}</span>
+                  </button>
+                ))}
               </motion.div>
+              </div>
             </div>
           ) : (
             <>
