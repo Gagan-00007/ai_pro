@@ -6,6 +6,7 @@ import {
   Command,
   Download,
   KeyRound,
+  LogIn,
   PanelLeft,
   Sparkles,
 } from "lucide-react";
@@ -23,7 +24,9 @@ import { SettingsModal } from "./SettingsModal";
 import { VoiceOverlay } from "./VoiceOverlay";
 import { CommandPalette } from "./CommandPalette";
 import { ArtifactPreview } from "./ArtifactPreview";
+import { AuthModal } from "./AuthModal";
 import { GrokLogo } from "./GrokLogo";
+import { getSupabaseClient } from "@/lib/supabase";
 
 const STARTER_CHIPS = [
   "Explain quantum computing like I'm a senior engineer",
@@ -43,6 +46,9 @@ export function ChatApp() {
   const setSettingsOpen = useChatStore((s) => s.setSettingsOpen);
   const setCommandPaletteOpen = useChatStore((s) => s.setCommandPaletteOpen);
   const createConversation = useChatStore((s) => s.createConversation);
+  const setUser = useChatStore((s) => s.setUser);
+  const user = useChatStore((s) => s.user);
+  const setAuthModalOpen = useChatStore((s) => s.setAuthModalOpen);
   const addMessage = useChatStore((s) => s.addMessage);
   const updateMessage = useChatStore((s) => s.updateMessage);
   const truncateFromMessage = useChatStore((s) => s.truncateFromMessage);
@@ -55,6 +61,35 @@ export function ChatApp() {
   useEffect(() => {
     hydrate();
   }, [hydrate]);
+
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) {
+        void setUser({
+          id: data.session.user.id,
+          email: data.session.user.email,
+        });
+      }
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        void setUser({
+          id: session.user.id,
+          email: session.user.email,
+        });
+      } else {
+        void setUser(null);
+      }
+    });
+
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, [setUser]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -325,6 +360,16 @@ export function ChatApp() {
             </div>
 
             <div className="flex items-center gap-2.5">
+              {!user && (
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-none border-[3px] border-black bg-[#4CAF50] text-black shadow-[3px_3px_0_#000] nb-press text-xs font-bold uppercase tracking-wider cursor-pointer"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>Sign In</span>
+                </button>
+              )}
               {!isHero && (
                 <button
                   type="button"
@@ -441,6 +486,7 @@ export function ChatApp() {
         <SettingsModal />
         <VoiceOverlay />
         <CommandPalette />
+        <AuthModal />
       </div>
     </MotionConfig>
   );

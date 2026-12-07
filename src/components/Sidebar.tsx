@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Check,
   KeyRound,
+  LogIn,
+  LogOut,
   Moon,
   Pencil,
   Pin,
@@ -12,10 +14,12 @@ import {
   Search,
   Sun,
   Trash2,
+  User,
   X,
 } from "lucide-react";
 import { useChatStore } from "@/store/chatStore";
 import { PROVIDERS } from "@/lib/providers";
+import { getSupabaseClient } from "@/lib/supabase";
 import { GrokLogo } from "./GrokLogo";
 
 export function Sidebar() {
@@ -32,6 +36,9 @@ export function Sidebar() {
   const renameConversation = useChatStore((s) => s.renameConversation);
   const togglePinConversation = useChatStore((s) => s.togglePinConversation);
   const setSettingsOpen = useChatStore((s) => s.setSettingsOpen);
+  const setAuthModalOpen = useChatStore((s) => s.setAuthModalOpen);
+  const user = useChatStore((s) => s.user);
+  const syncing = useChatStore((s) => s.syncing);
 
   const theme = useChatStore((s) => s.settings.theme);
   const setTheme = useChatStore((s) => s.setTheme);
@@ -224,8 +231,40 @@ export function Sidebar() {
                 )}
               </div>
 
-              {/* Bottom Controls: Theme + BYOK Settings */}
+              {/* Bottom Controls: Account + BYOK Settings + Theme */}
               <div className="p-3 border-t-[3px] border-black space-y-2.5 bg-[#FFFBEB]">
+                {user ? (
+                  <div className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-none border-[3px] border-black bg-[#4CAF50] text-black shadow-[3px_3px_0_#000] text-xs font-bold">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <User className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">
+                        {syncing ? "Syncing..." : user.email || "Signed in"}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Sign out"
+                      title="Sign out"
+                      onClick={() => {
+                        const sb = getSupabaseClient();
+                        if (sb) void sb.auth.signOut();
+                      }}
+                      className="p-1 rounded-none border-[2px] border-black bg-[#FFFFFF] text-black hover:bg-[#FF5252] cursor-pointer"
+                    >
+                      <LogOut className="w-3 h-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(true)}
+                    className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-none border-[3px] border-black bg-[#4CAF50] text-black shadow-[3px_3px_0_#000] nb-press text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Sign In / Sync Chats</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => setSettingsOpen(true)}

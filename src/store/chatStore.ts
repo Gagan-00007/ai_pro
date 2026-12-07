@@ -12,6 +12,14 @@ import {
   ThemeMode,
 } from "@/types/chat";
 import { PROVIDERS } from "@/lib/providers";
+import {
+  clearAllRemoteConversations,
+  deleteConversationRemote,
+  deleteMessagesRemote,
+  fetchUserConversations,
+  upsertConversationRemote,
+  upsertMessageRemote,
+} from "@/lib/supabaseSync";
 
 const CHATS_STORAGE_KEY = "grok_clone_chats_v1";
 const SETTINGS_STORAGE_KEY = "grok_clone_settings_v1";
@@ -74,8 +82,16 @@ const DEFAULT_SETTINGS: AppSettings = {
   },
 };
 
+export interface AuthUser {
+  id: string;
+  email?: string;
+}
+
 export interface ChatState {
   hydrated: boolean;
+  user: AuthUser | null;
+  syncing: boolean;
+  authModalOpen: boolean;
   conversations: Conversation[];
   activeConversationId: string | null;
   settings: AppSettings;
@@ -86,6 +102,8 @@ export interface ChatState {
   artifactContent: { title: string; language: string; code: string } | null;
 
   hydrate: () => void;
+  setUser: (user: AuthUser | null) => Promise<void>;
+  setAuthModalOpen: (open: boolean) => void;
   setSidebarOpen: (open: boolean) => void;
   setSettingsOpen: (open: boolean) => void;
   setVoiceOverlayOpen: (open: boolean) => void;
@@ -158,6 +176,9 @@ function persistSettings(settings: AppSettings) {
 
 export const useChatStore = create<ChatState>((set, get) => ({
   hydrated: false,
+  user: null,
+  syncing: false,
+  authModalOpen: false,
   conversations: [],
   activeConversationId: null,
   settings: DEFAULT_SETTINGS,
@@ -243,6 +264,29 @@ export const useChatStore = create<ChatState>((set, get) => ({
     });
   },
 
+  setUser: async (user) => {
+    set({ user });
+    if (!user) {
+      let localChats: Conversation[] = [];
+      try {
+        const raw = localStorage.getItem(CHATS_STORAGE_KEY);
+        if (raw) localChats = JSON.parse(raw);
+      } catch {
+        // Ignore
+      }
+      set({ conversations: localChats, activeConversationId: null });
+      return;
+    }
+
+    set({ syncing: true });
+    try {
+      const remote = await fetchUserConversations(user.id);
+      set({ conversations: remote });
+    } finally {
+      set({ syncing: false });
+    }
+  },
+  setAuthModalOpen: (open) => set({ authModalOpen: open }),
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setSettingsOpen: (open) => set({ settingsOpen: open }),
   setVoiceOverlayOpen: (open) => set({ voiceOverlayOpen: open }),
@@ -324,6 +368,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
     const conversations = [conv, ...get().conversations];
     persistChats(conversations);
     set({ conversations, activeConversationId: id });
+    const user = get().user;
+    if (user) {
+      void upsertConversationRemote(user.id, conv);
+    }
     return id;
   },
 
@@ -335,6 +383,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
     const activeConversationId =
       get().activeConversationId === id ? null : get().activeConversationId;
     set({ conversations, activeConversationId });
+    const user = get().user;
+    if (user) {
+      void deleteConversationRemote(user.id, id);
+    }
   },
 
   renameConversation: (id, title) => {
@@ -343,6 +395,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
     );
     persistChats(conversations);
     set({ conversations });
+    const user = get().user;
+    const updated = conversations.find((c) => c.id === id);
+    if (user && updated) {
+      void upsertConversationRemote(user.id, updated);
+    }
   },
 
   togglePinConversation: (id) => {
@@ -351,11 +408,20 @@ export const useChatStore = create<ChatState>((set, get) => ({
     );
     persistChats(conversations);
     set({ conversations });
+    const user = get().user;
+    const updated = conversations.find((c) => c.id === id);
+    if (user && updated) {
+      void upsertConversationRemote(user.id, updated);
+    }
   },
 
   clearAllConversations: () => {
     persistChats([]);
     set({ conversations: [], activeConversationId: null });
+    const user = get().user;
+    if (user) {
+      void clearAllRemoteConversations(user.id);
+    }
   },
 
   addMessage: (conversationId, message) => {
@@ -375,6 +441,14 @@ export const useChatStore = create<ChatState>((set, get) => ({
     });
     persistChats(conversations);
     set({ conversations });
+    const user = get().user;
+    const updatedConv = conversations.find((c) => c.id === conversationId);
+    if (user && updatedConv) {
+      void upsertConversationRemote(user.id, updatedConv);
+      if (!message.isStreaming) {
+        void upsertMessageRemote(user.id, conversationId, message);
+      }
+    }
   },
 
   updateMessage: (conversationId, messageId, patch) => {
@@ -390,13 +464,25 @@ export const useChatStore = create<ChatState>((set, get) => ({
     });
     persistChats(conversations);
     set({ conversations });
+    const user = get().user;
+    if (user && patch.isStreaming === false) {
+      const updatedConv = conversations.find((c) => c.id === conversationId);
+      const updatedMsg = updatedConv?.messages.find((m) => m.id === messageId);
+      if (updatedConv && updatedMsg) {
+        void upsertConversationRemote(user.id, updatedConv);
+        void upsertMessageRemote(user.id, conversationId, updatedMsg);
+      }
+    }
   },
 
   truncateFromMessage: (conversationId, messageId) => {
+    const targetConv = get().conversations.find((c) => c.id === conversationId);
+    const removedIds: string[] = [];
     const conversations = get().conversations.map((c) => {
       if (c.id !== conversationId) return c;
       const idx = c.messages.findIndex((m) => m.id === messageId);
       if (idx === -1) return c;
+      removedIds.push(...c.messages.slice(idx).map((m) => m.id));
       return {
         ...c,
         updatedAt: Date.now(),
@@ -405,6 +491,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
     });
     persistChats(conversations);
     set({ conversations });
+    const user = get().user;
+    if (user && targetConv && removedIds.length > 0) {
+      void deleteMessagesRemote(user.id, removedIds);
+    }
   },
 
   importData: (imported) => {
