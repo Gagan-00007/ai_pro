@@ -424,11 +424,13 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 3. IBM Granite (watsonx.ai native API when using IBM Cloud or projectId)
-    if (
-      provider === "ibm" &&
-      (Boolean(projectId) || (baseUrl || "").includes("ibm.com"))
-    ) {
+    // 3. IBM Granite (watsonx.ai native API)
+    const isLocalOrOpenAICompat =
+      (baseUrl || "").includes("localhost") ||
+      (baseUrl || "").includes("127.0.0.1") ||
+      (baseUrl || "").includes("openrouter.ai");
+
+    if (provider === "ibm" && !isLocalOrOpenAICompat) {
       if (!projectId) {
         return Response.json(
           {

@@ -39,6 +39,9 @@ export function Sidebar() {
   const setAuthModalOpen = useChatStore((s) => s.setAuthModalOpen);
   const user = useChatStore((s) => s.user);
   const syncing = useChatStore((s) => s.syncing);
+  const useHostedCredits = useChatStore((s) => s.useHostedCredits);
+  const hostedModel = useChatStore((s) => s.hostedModel);
+  const hostedAvailable = useChatStore((s) => s.hostedAvailable);
 
   const theme = useChatStore((s) => s.settings.theme);
   const setTheme = useChatStore((s) => s.setTheme);
@@ -49,6 +52,7 @@ export function Sidebar() {
 
   const hasKey =
     Boolean(providerConfig?.apiKey?.trim()) || activeProvider === "custom";
+  const usingHosted = !hasKey && useHostedCredits;
 
   const filtered = conversations
     .filter((c) => c.title.toLowerCase().includes(search.toLowerCase()))
@@ -273,15 +277,24 @@ export function Sidebar() {
                   <div className="flex items-center gap-2 min-w-0">
                     <KeyRound className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">
-                      {PROVIDERS[activeProvider].shortName} ·{" "}
-                      {providerConfig?.selectedModel}
+                      {usingHosted
+                        ? `Granite · ${hostedModel}`
+                        : `${PROVIDERS[activeProvider].shortName} · ${providerConfig?.selectedModel}`}
                     </span>
                   </div>
                   <span
                     className={`w-2.5 h-2.5 rounded-none border border-black shrink-0 ${
-                      hasKey ? "bg-[#4CAF50]" : "bg-[#FF5252]"
+                      hasKey || (usingHosted && user && hostedAvailable)
+                        ? "bg-[#4CAF50]"
+                        : "bg-[#FF5252]"
                     }`}
-                    title={hasKey ? "API key configured" : "No API key set"}
+                    title={
+                      hasKey
+                        ? "API key configured"
+                        : usingHosted && user
+                        ? "Using Free Granite Credits"
+                        : "No API key set"
+                    }
                   />
                 </button>
 
