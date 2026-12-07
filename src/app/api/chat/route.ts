@@ -427,11 +427,15 @@ export async function POST(req: NextRequest) {
     // 3. IBM Granite (watsonx.ai native API when using IBM Cloud or projectId)
     if (
       provider === "ibm" &&
-      (Boolean(projectId) || (baseUrl || "").includes("ml.cloud.ibm.com"))
+      (Boolean(projectId) || (baseUrl || "").includes("ibm.com"))
     ) {
       if (!projectId) {
         return Response.json(
-          { error: "watsonx.ai Project ID is required for IBM Cloud endpoints" },
+          {
+            error: useHosted
+              ? "HOSTED_PROJECT_ID is missing in your server/Vercel Environment Variables."
+              : "watsonx.ai Project ID is required for IBM Cloud endpoints.",
+          },
           { status: 400 }
         );
       }
