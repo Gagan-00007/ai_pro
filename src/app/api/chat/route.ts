@@ -104,6 +104,7 @@ export async function POST(req: NextRequest) {
       projectId,
       model,
     } = body;
+    provider = (provider || "").trim().toLowerCase() as ProviderId;
     const { messages, systemPrompt, test, useHosted } = body;
 
     let hostedUserId: string | null = null;

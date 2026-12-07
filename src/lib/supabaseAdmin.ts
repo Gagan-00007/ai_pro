@@ -17,10 +17,13 @@ export function getSupabaseAdmin(): SupabaseClient | null {
 }
 
 export function getHostedConfig() {
-  const provider = (process.env.HOSTED_PROVIDER || "ibm") as ProviderId;
-  const model = process.env.HOSTED_MODEL || "ibm/granite-4-h-small";
-  const baseUrl =
-    process.env.HOSTED_BASE_URL || "https://us-south.ml.cloud.ibm.com/ml/v1";
+  const provider = (process.env.HOSTED_PROVIDER || "ibm")
+    .trim()
+    .toLowerCase() as ProviderId;
+  const model = (process.env.HOSTED_MODEL || "ibm/granite-4-h-small").trim();
+  const baseUrl = (
+    process.env.HOSTED_BASE_URL || "https://us-south.ml.cloud.ibm.com/ml/v1"
+  ).trim();
   const apiKey = (process.env.HOSTED_API_KEY || "").trim();
   const projectId = (process.env.HOSTED_PROJECT_ID || "").trim();
   const defaultTokens = parseInt(
