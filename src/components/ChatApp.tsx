@@ -507,11 +507,11 @@ export function ChatApp() {
                 transition={{ duration: 0.45, ease: "easeOut" }}
                 className="flex flex-col items-center text-center mb-8"
               >
-                <div className="photo w-16 h-16 bg-[#F5E6C8] text-[#4E342E] flex items-center justify-center mb-5 p-2">
-                  <GrokLogo size={26} />
+                <div className="mb-4 flex items-center justify-center">
+                  <GrokLogo size={56} />
                 </div>
-                <span className="text-[11px] font-mono uppercase tracking-[0.18em] px-2.5 py-1 border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] mb-3">
-                  Analog Film AI Studio
+                <span className="text-xl sm:text-2xl font-mono font-semibold uppercase tracking-[0.4em] text-[var(--text-primary)] mb-3">
+                  NEXA
                 </span>
                 <h1 className="text-3xl sm:text-5xl font-normal tracking-tight mb-3">
                   What&apos;s on your{" "}

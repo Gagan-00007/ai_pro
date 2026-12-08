@@ -101,7 +101,7 @@ export function Sidebar() {
                   className="flex items-center gap-2.5 text-sm font-normal uppercase tracking-widest cursor-pointer"
                 >
                   <GrokLogo size={20} />
-                  <span>GROK</span>
+                  <span>NEXA</span>
                 </button>
                 <div className="flex items-center gap-1.5">
                   <button

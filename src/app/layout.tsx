@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GROK // Vintage Analog AI",
+  title: "NEXA // Vintage Analog AI",
   description:
     "Vintage Analog & Retro Film AI chatbot with voice mode and Bring Your Own Key (BYOK).",
 };
